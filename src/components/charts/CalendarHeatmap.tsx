@@ -3,7 +3,7 @@ import type { DayCount, Pair } from '@/features/analytics/types';
 import { fmtDateLong, fmtInt } from '@/utils/format';
 import { DAY } from '@/utils/time';
 import { EChart } from './EChart';
-import { baseText, escapeHtml, palette, ramp, tipRow, tooltip } from './chartTheme';
+import { baseText, CHART_PANEL, palette, ramp, tipHead, tipRow, tooltip } from './chartTheme';
 
 interface Props {
   daily: DayCount[];
@@ -24,6 +24,12 @@ export function CalendarHeatmap({ daily, names, onDay }: Props) {
     const s = daily.map((d) => d.total).sort((a, b) => a - b);
     return Math.max(1, s[Math.floor(s.length * 0.97)] ?? 1);
   }, [daily]);
+  // Every day of the year gets a cell (empty days in the lightest step), so all cells share one shape.
+  const yearDays = useMemo(() => {
+    const start = Date.UTC(year, 0, 1) / DAY;
+    const end = Date.UTC(year + 1, 0, 1) / DAY;
+    return Array.from({ length: end - start }, (_, i) => start + i);
+  }, [year]);
   const activeDays = inYear.length;
   const total = inYear.reduce((n, d) => n + d.total, 0);
 
@@ -41,13 +47,13 @@ export function CalendarHeatmap({ daily, names, onDay }: Props) {
           {fmtInt(total)} messages on {fmtInt(activeDays)} days in {year}
         </p>
       </div>
-      <div className="-mx-2 overflow-x-auto px-2">
+      <div className={`${CHART_PANEL} overflow-x-auto`}>
         <div className="min-w-[760px]">
           <EChart
             height={170}
             label={`Calendar of messages per day in ${year}. ${activeDays} active days.`}
-            deps={[inYear, year, max, names]}
-            events={{ click: (p) => p.data && onDay?.(Math.floor(Date.parse(p.data[0]) / DAY)) }}
+            deps={[inYear, yearDays, year, max, names]}
+            events={{ click: (p) => p.data?.[1] > 0 && onDay?.(Math.floor(Date.parse(p.data[0]) / DAY)) }}
             option={() => {
               const p = palette();
               return {
@@ -57,7 +63,7 @@ export function CalendarHeatmap({ daily, names, onDay }: Props) {
                     const d = byIso.get(it.data[0]);
                     if (!d) return '';
                     return (
-                      `<div style="margin-bottom:4px;opacity:.75">${escapeHtml(fmtDateLong(d.day * DAY))}</div>` +
+                      tipHead(fmtDateLong(d.day * DAY)) +
                       tipRow(p.a, names[0], fmtInt(d.counts[0])) +
                       tipRow(p.b, names[1], fmtInt(d.counts[1]))
                     );
@@ -69,15 +75,16 @@ export function CalendarHeatmap({ daily, names, onDay }: Props) {
                   top: 22, left: 34, right: 6, bottom: 4,
                   cellSize: ['auto', 15],
                   splitLine: { show: false },
-                  itemStyle: { color: p.paper2, borderColor: p.paper, borderWidth: 3 },
+                  itemStyle: { color: p.surface, borderColor: p.surface, borderWidth: 0 },
                   dayLabel: { ...baseText(p), firstDay: 1, nameMap: ['S', 'M', 'T', 'W', 'T', 'F', 'S'], margin: 8 },
                   monthLabel: { ...baseText(p), margin: 8 },
                   yearLabel: { show: false },
                 },
                 series: [
                   {
-                    type: 'heatmap', coordinateSystem: 'calendar', data: inYear.map((d) => [iso(d.day), d.total]),
-                    emphasis: { itemStyle: { borderColor: p.ink, borderWidth: 1 } },
+                    type: 'heatmap', coordinateSystem: 'calendar', data: yearDays.map((day) => [iso(day), byIso.get(iso(day))?.total ?? 0]),
+                    itemStyle: { borderColor: p.surface, borderWidth: 3, borderRadius: 4 },
+                    emphasis: { itemStyle: { borderColor: p.ink, borderWidth: 2 } },
                   },
                 ],
               };
@@ -88,7 +95,7 @@ export function CalendarHeatmap({ daily, names, onDay }: Props) {
       <div className="mt-2 flex items-center justify-end gap-2 text-xs text-ink-2" aria-hidden>
         <span>Fewer</span>
         {ramp().map((c) => (
-          <span key={c} className="size-3 rounded-[2px]" style={{ background: c }} />
+          <span key={c} className="size-3 rounded-[4px]" style={{ background: c }} />
         ))}
         <span className="num">{fmtInt(max)}+ a day</span>
       </div>

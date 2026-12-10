@@ -37,6 +37,10 @@
 /* Motion. --spring overshoots ~9% and settles; browsers without linear() get a plain ease-out. */
 :root {
   --spring: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Chart marks: the person hues, stepped to pass the dataviz lightness band and 3:1 on the panel.
+     Read from JS by the charts, so they live outside @theme (which drops unused variables). */
+  --color-one-chart: #f04a1a;
+  --color-two-chart: #0e9fc2;
 }
 @supports (animation-timing-function: linear(0, 1)) {
   :root {
@@ -59,6 +63,8 @@
   --color-two: #4fd6f2;
   --color-two-ink: #6fddf4;
   --color-two-soft: #173540;
+  --color-one-chart: #f06236;
+  --color-two-chart: #22a9c6;
   --color-danger: #ff7a6b;
   color-scheme: dark;
 }

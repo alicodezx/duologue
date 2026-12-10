@@ -61,10 +61,6 @@ export function RhythmChapter() {
             : 'Click any month to read its messages.'
         }
       >
-        <div className="mb-2 flex gap-5 text-sm" aria-hidden>
-          <span className="flex items-center gap-2"><span className="h-0.5 w-5 bg-one" /> {names[0]}</span>
-          <span className="flex items-center gap-2"><span className="h-0.5 w-5 border-t-2 border-dashed border-two" /> {names[1]}</span>
-        </div>
         <ActivityChart months={r.monthly} names={names} shifts={shifts} onMonth={openMonth} />
       </Block>
 

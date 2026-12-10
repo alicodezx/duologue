@@ -1,6 +1,6 @@
 import { fmtHour, fmtInt, WEEKDAYS } from '@/utils/format';
 import { EChart } from './EChart';
-import { baseText, palette, ramp, tooltip } from './chartTheme';
+import { baseText, CHART_PANEL, palette, ramp, tipHead, tooltip } from './chartTheme';
 
 /** When the conversation happens: weekday × hour, both people combined. */
 export function DayHourHeatmap({ grid }: { grid: number[][] }) {
@@ -13,7 +13,7 @@ export function DayHourHeatmap({ grid }: { grid: number[][] }) {
     }),
   );
   return (
-    <div className="-mx-2 overflow-x-auto px-2">
+    <div className={`${CHART_PANEL} overflow-x-auto`}>
       <div className="min-w-[640px]">
         <EChart
           height={250}
@@ -22,11 +22,11 @@ export function DayHourHeatmap({ grid }: { grid: number[][] }) {
           option={() => {
             const p = palette();
             return {
-              grid: { left: 40, right: 8, top: 6, bottom: 26 },
+              grid: { left: 40, right: 4, top: 4, bottom: 26 },
               tooltip: {
                 ...tooltip(p),
                 formatter: (it: { data: [number, number, number] }) =>
-                  `${WEEKDAYS[it.data[1]]}s, ${fmtHour(it.data[0])}<br/><b>${fmtInt(it.data[2])}</b> messages`,
+                  tipHead(`${WEEKDAYS[it.data[1]]}s, ${fmtHour(it.data[0])}`) + `<b style="font-weight:650">${fmtInt(it.data[2])}</b> messages`,
               },
               xAxis: {
                 type: 'category', data: Array.from({ length: 24 }, (_, h) => h), axisLine: { show: false }, axisTick: { show: false },
@@ -41,8 +41,8 @@ export function DayHourHeatmap({ grid }: { grid: number[][] }) {
               series: [
                 {
                   type: 'heatmap', data,
-                  itemStyle: { borderColor: p.paper, borderWidth: 2, borderRadius: 2 },
-                  emphasis: { itemStyle: { borderColor: p.ink, borderWidth: 1 } },
+                  itemStyle: { borderColor: p.surface, borderWidth: 2, borderRadius: 5 },
+                  emphasis: { itemStyle: { borderColor: p.ink, borderWidth: 2 } },
                 },
               ],
             };
