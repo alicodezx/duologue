@@ -43,7 +43,7 @@ export function MirrorRows({ rows, caption, scale = 'shared', rowHeight = 'norma
                 <div className="flex items-center justify-end gap-2">
                   <span className="num text-a shrink-0 text-xs font-semibold">{r.display?.[0] ?? r.values[0]}</span>
                   <span
-                    className={`bar-grow block rounded-l-[2px] bg-cobalt ${tight ? 'h-2.5' : 'h-3.5'}`}
+                    className={`bar-grow block rounded-l-[2px] bg-one ${tight ? 'h-2.5' : 'h-3.5'}`}
                     style={{ width: `${(r.values[0] / denom(r)[0]) * 78}%`, ['--origin' as string]: 'right', ['--delay' as string]: `${idx * 18}ms` }}
                   />
                 </div>
@@ -58,7 +58,7 @@ export function MirrorRows({ rows, caption, scale = 'shared', rowHeight = 'norma
               <td className="w-1/2 pl-2">
                 <div className="flex items-center gap-2">
                   <span
-                    className={`bar-grow block rounded-r-[2px] bg-marigold ${tight ? 'h-2.5' : 'h-3.5'}`}
+                    className={`bar-grow block rounded-r-[2px] bg-two ${tight ? 'h-2.5' : 'h-3.5'}`}
                     style={{ width: `${(r.values[1] / denom(r)[1]) * 78}%`, ['--delay' as string]: `${idx * 18}ms` }}
                   />
                   <span className="num text-b shrink-0 text-xs font-semibold">{r.display?.[1] ?? r.values[1]}</span>

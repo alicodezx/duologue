@@ -1,6 +1,9 @@
+import { useEffect, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useApp } from '@/state/AppState';
 import { AwardsChapter } from '@/components/dashboard/AwardsChapter';
 import { ChapterRail } from '@/components/dashboard/ChapterRail';
+import { CHAPTERS, useChapter, type ChapterId } from '@/components/dashboard/chapters';
 import { DashboardHeader } from '@/components/dashboard/DashboardHeader';
 import { DashboardProvider } from '@/components/dashboard/DashboardContext';
 import { EmojiChapter } from '@/components/dashboard/EmojiChapter';
@@ -13,28 +16,92 @@ import { TimelineChapter } from '@/components/dashboard/TimelineChapter';
 import { VoicesChapter } from '@/components/dashboard/VoicesChapter';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 
+const PAGES: Record<ChapterId, () => JSX.Element | null> = {
+  overview: OverviewChapter,
+  rhythm: RhythmChapter,
+  replies: RepliesChapter,
+  voices: VoicesChapter,
+  emoji: EmojiChapter,
+  awards: AwardsChapter,
+  timeline: TimelineChapter,
+  explore: ExploreChapter,
+  method: MethodChapter,
+};
+
 export function DashboardPage() {
   const { state } = useApp();
+  // A freshly opened chat always starts on the overview, whatever the URL said before.
+  useState(() => {
+    window.history.replaceState(null, '', '#/overview');
+    return true;
+  });
+  const chapter = useChapter();
+  const main = useRef<HTMLElement>(null);
+  const first = useRef(true);
+
+  // Each chapter is its own page: start it at the top, and move keyboard focus to its title.
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    main.current?.querySelector<HTMLElement>('h2[tabindex="-1"]')?.focus({ preventScroll: true });
+  }, [chapter]);
+
   const a = state.analysis;
   if (!a) return null;
+  const Page = PAGES[chapter];
   return (
     <DashboardProvider a={a} messages={state.messages}>
       <DashboardHeader />
-      <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-10 pt-6 xl:grid-cols-[11rem_minmax(0,1fr)]">
-        <ChapterRail />
-        <main id="main" className={`min-w-0 transition-opacity ${state.recomputing ? 'opacity-60' : ''}`}>
-          <OverviewChapter />
-          <RhythmChapter />
-          <RepliesChapter />
-          <VoicesChapter />
-          <EmojiChapter />
-          <AwardsChapter />
-          <TimelineChapter />
-          <ExploreChapter />
-          <MethodChapter />
+      <ChapterRail />
+      <div className="wrap">
+        <main ref={main} id="main" key={chapter} className={`min-w-0 transition-opacity ${state.recomputing ? 'opacity-60' : ''}`}>
+          <Page />
+          <Pager current={chapter} />
         </main>
       </div>
       <SiteFooter />
     </DashboardProvider>
+  );
+}
+
+/** Previous and next chapter, so the story can be read straight through. */
+function Pager({ current }: { current: ChapterId }) {
+  const i = CHAPTERS.findIndex((c) => c.id === current);
+  const prev = CHAPTERS[i - 1];
+  const next = CHAPTERS[i + 1];
+  const card =
+    'group panel flex min-h-[8.5rem] flex-col justify-between gap-4 p-6 transition-colors duration-300 hover:bg-ink hover:text-paper focus-visible:bg-ink focus-visible:text-paper';
+  return (
+    <nav aria-label="More chapters" className="grid gap-3 pb-8 sm:grid-cols-2">
+      {prev ? (
+        <a href={`#/${prev.id}`} className={card}>
+          <span className="flex items-center gap-2 text-sm font-medium opacity-70">
+            <ArrowLeft aria-hidden className="size-4 transition-transform duration-300 group-hover:-translate-x-1" />
+            Previous
+          </span>
+          <span>
+            <span className="block font-display text-[1.6rem] leading-tight">{prev.label}</span>
+            <span className="mt-1 block text-sm opacity-70">{prev.blurb}</span>
+          </span>
+        </a>
+      ) : (
+        <span aria-hidden className="hidden sm:block" />
+      )}
+      {next && (
+        <a href={`#/${next.id}`} className={`${card} sm:items-end sm:text-right`}>
+          <span className="flex items-center gap-2 text-sm font-medium opacity-70">
+            Next
+            <ArrowRight aria-hidden className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
+          </span>
+          <span>
+            <span className="block font-display text-[1.6rem] leading-tight">{next.label}</span>
+            <span className="mt-1 block text-sm opacity-70">{next.blurb}</span>
+          </span>
+        </a>
+      )}
+    </nav>
   );
 }

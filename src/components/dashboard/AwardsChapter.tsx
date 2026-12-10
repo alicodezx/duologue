@@ -77,20 +77,29 @@ export function AwardsChapter() {
         </>
       }
     >
-      <ol className="border-t hairline">
+      <ol className="grid gap-3 md:grid-cols-2">
         {a.awards.map((w) => {
           const c = AWARD_COPY[w.id];
           const total = w.values[0] + w.values[1];
           return (
-            <li key={w.id} className="grid gap-x-8 gap-y-3 border-b hairline py-6 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:items-center">
+            <li key={w.id} className="panel flex flex-col justify-between gap-6 p-6">
               <div>
-                <h3 className="text-[1.55rem] leading-tight">{c.title}</h3>
-                <p className="mt-1 text-[0.98rem]">
+                <div className="flex items-start justify-between gap-3">
+                  <h3 className="text-[1.5rem] leading-tight">{c.title}</h3>
+                  <span
+                    className={`shrink-0 px-3 py-1 text-sm font-semibold ${
+                      w.winner === null ? 'rounded-full bg-paper-2 text-ink-2' : w.winner ? 'bubble-two' : 'bubble-one'
+                    }`}
+                  >
+                    {w.winner === null ? 'Tie' : short(a.names[w.winner])}
+                  </span>
+                </div>
+                <p className="mt-2 text-[0.98rem]">
                   {w.winner === null ? (
                     <span className="text-ink-2">Too close to call: you’re level on this one.</span>
                   ) : (
                     <>
-                      <span className={`font-semibold ${w.winner ? 'text-b' : 'text-a'}`}>{a.names[w.winner]}</span> {c.for}.
+                      {a.names[w.winner]} {c.for}.
                     </>
                   )}
                 </p>
@@ -105,7 +114,7 @@ export function AwardsChapter() {
                       <p className={`num text-lg ${isWinner ? 'font-semibold' : 'text-ink-2'} ${who ? 'text-b' : 'text-a'}`}>{c.format(w.values[who])}</p>
                       <div className={`mt-1.5 flex h-1.5 ${who ? 'justify-start' : 'justify-end'} rounded-full bg-paper-2`}>
                         <span
-                          className={`bar-grow block h-full rounded-full ${who ? 'bg-marigold' : 'bg-cobalt'} ${isWinner ? '' : 'opacity-45'}`}
+                          className={`bar-grow block h-full rounded-full ${who ? 'bg-two' : 'bg-one'} ${isWinner ? '' : 'opacity-45'}`}
                           style={{ width: `${(w.lowerWins ? 1 - share : share) * 100}%`, ['--origin' as string]: who ? 'left' : 'right' }}
                         />
                       </div>
@@ -120,11 +129,11 @@ export function AwardsChapter() {
       </ol>
 
       <h3 className="mt-20 text-[clamp(1.6rem,3vw,2.2rem)]">Records</h3>
-      <div className="mt-8 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {facts.map((f) => (
-          <div key={f.title} className="border-t-2 border-ink pt-4">
+          <div key={f.title} className="panel p-6">
             <p className="text-sm font-semibold">{f.title}</p>
-            <p className="num mt-2 font-display text-[1.65rem] leading-tight">{f.value}</p>
+            <p className="num mt-2 font-display text-[1.6rem] leading-tight">{f.value}</p>
             <p className="mt-2 text-sm text-ink-2">{f.note}</p>
             {f.open && (
               <button type="button" onClick={f.open} className="link mt-2 min-h-[40px] text-sm">

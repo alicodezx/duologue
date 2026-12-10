@@ -3,22 +3,22 @@ import { token } from '@/hooks/useTheme';
 /** Chart styling derived from the live design tokens, so charts match light and dark themes. */
 export function palette() {
   return {
-    a: token('cobalt'),
-    b: token('marigold'),
-    aInk: token('cobalt-ink'),
-    bInk: token('marigold-ink'),
+    a: token('one'),
+    b: token('two'),
+    aInk: token('one-ink'),
+    bInk: token('two-ink'),
     ink: token('ink'),
     ink2: token('ink-2'),
     ink3: token('ink-3'),
     rule: token('rule'),
     paper: token('paper'),
     paper2: token('paper-2'),
-    aSoft: token('cobalt-soft'),
-    bSoft: token('marigold-soft'),
+    aSoft: token('one-soft'),
+    bSoft: token('two-soft'),
   };
 }
 
-export const FONT = "'Hanken Grotesk Variable', system-ui, sans-serif";
+export const FONT = "'Archivo Variable', system-ui, sans-serif";
 
 export function baseText(p = palette()) {
   return { fontFamily: FONT, color: p.ink2, fontSize: 11 };

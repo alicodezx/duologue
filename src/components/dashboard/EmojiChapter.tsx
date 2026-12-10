@@ -60,8 +60,8 @@ export function EmojiChapter() {
         </ol>
       </div>
 
-      <div className="mt-14 grid gap-12 md:grid-cols-2">
-        <Block title="Who uses more">
+      <div className="mt-14 grid gap-3 md:grid-cols-2">
+        <Block title="Who uses more" className="panel p-6">
           <div className="num mb-2 flex justify-between text-sm">
             <span><Name who={0}>{short(names[0])}</Name> {fmtInt(totals[0])}</span>
             <span>{fmtInt(totals[1])} <Name who={1}>{short(names[1])}</Name></span>
@@ -73,7 +73,7 @@ export function EmojiChapter() {
             <span className="text-b">{fmtPct(E.people[1].messagesWithEmoji / Math.max(1, a.people[1].messages))}</span>.
           </p>
         </Block>
-        <div className="grid grid-cols-2 gap-6">
+        <div className="grid grid-cols-2 gap-3">
           <Callout label="Go-to laugh" item={E.topLaugh} onPick={pick} />
           <Callout label="Go-to heart" item={E.topHeart} onPick={pick} />
         </div>
@@ -92,7 +92,7 @@ export function EmojiChapter() {
                       <button type="button" onClick={() => pick(e)} className="grid min-h-[36px] w-full grid-cols-[2.25rem_1fr_3.5rem] items-center gap-3 text-left" aria-label={`${e}, ${n} times`}>
                         <span className="text-2xl leading-none">{e}</span>
                         <span className="h-2 rounded-full bg-paper-2">
-                          <span className={`bar-grow block h-full rounded-full ${w ? 'bg-marigold' : 'bg-cobalt'}`} style={{ width: `${(n / max) * 100}%` }} />
+                          <span className={`bar-grow block h-full rounded-full ${w ? 'bg-two' : 'bg-one'}`} style={{ width: `${(n / max) * 100}%` }} />
                         </span>
                         <span className="num text-right text-sm text-ink-2">{fmtInt(n)}</span>
                       </button>
@@ -135,7 +135,7 @@ export function EmojiChapter() {
 
 function Callout({ label, item, onPick }: { label: string; item: [string, number] | null; onPick: (e: string) => void }) {
   return (
-    <div className="border-l hairline pl-5">
+    <div className="panel p-6">
       <p className="text-sm text-ink-2">{label}</p>
       {item ? (
         <button type="button" onClick={() => onPick(item[0])} className="mt-2 block text-left">

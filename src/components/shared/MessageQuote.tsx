@@ -29,7 +29,7 @@ export function highlight(text: string, needle?: string): ReactNode {
   while (at !== -1 && out.length < 200) {
     if (at > from) out.push(text.slice(from, at));
     out.push(
-      <mark key={at} className="rounded-[2px] bg-marigold-soft px-0.5 text-ink">
+      <mark key={at} className="rounded-[4px] bg-ink px-0.5 text-paper">
         {text.slice(at, at + q.length)}
       </mark>,
     );
@@ -69,8 +69,8 @@ export function MessageQuote({ m, names, clamp = 280, needle, align = 'duet', me
         {meta}
       </figcaption>
       <blockquote
-        className={`max-w-[38rem] rounded-[10px] border px-3.5 py-2.5 text-left text-[0.95rem] leading-relaxed break-words whitespace-pre-wrap ${
-          who ? 'rounded-tr-[3px] border-marigold/40 bg-marigold-soft/60' : 'rounded-tl-[3px] border-cobalt/30 bg-cobalt-soft/60'
+        className={`max-w-[min(38rem,100%)] rounded-[20px] px-4 py-2.5 text-left text-[0.95rem] leading-relaxed break-words whitespace-pre-wrap ${
+          who ? 'rounded-br-[5px] bg-two-soft' : 'rounded-bl-[5px] bg-one-soft'
         } ${emphasis ? 'ring-2 ring-ink/70' : ''}`}
       >
         {placeholder ? <span className="text-ink-2 italic">{placeholder}</span> : highlight(shown, needle)}

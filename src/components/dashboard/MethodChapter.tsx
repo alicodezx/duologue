@@ -22,7 +22,7 @@ export function MethodChapter() {
   return (
     <Chapter id="method" index={9} title="How this was read" lede="What the app found in your file, and the rules behind every number above.">
       <div className="grid gap-12 lg:grid-cols-2">
-        <dl className="divide-y divide-rule border-y hairline text-sm">
+        <dl className="panel divide-y divide-rule px-5 text-sm">
           <Row k="File" v={state.fileName ?? '—'} />
           <Row k="Export style" v={f.style === 'ios' ? 'iPhone ([date, time] Name: message)' : 'Android (date, time - Name: message)'} />
           <Row k="Date order" v={`${ORDER_LABEL[f.dateOrder]}, ${CONFIDENCE[f.dateConfidence]}`} />
@@ -51,7 +51,7 @@ export function MethodChapter() {
         </div>
       </div>
 
-      <div id="privacy" className="mt-16 grid gap-8 rounded-[4px] bg-ink p-7 text-paper md:grid-cols-[1.2fr_1fr] md:p-10">
+      <div id="privacy" className="mt-16 grid gap-8 rounded-[var(--radius-panel)] bg-ink p-7 text-paper md:grid-cols-[1.2fr_1fr] md:p-10">
         <div>
           <h3 className="text-[1.75rem] leading-tight">Your chat stays on this device.</h3>
           <p className="mt-3 max-w-[34rem] text-paper/75">
@@ -63,7 +63,7 @@ export function MethodChapter() {
           <label className="flex min-h-[44px] cursor-pointer items-start gap-3">
             <input
               type="checkbox"
-              className="mt-1 size-5 accent-[var(--color-marigold)]"
+              className="mt-1 size-5 accent-[var(--color-two)]"
               checked={state.persisted}
               onChange={(e) => actions.setPersisted(e.target.checked)}
             />

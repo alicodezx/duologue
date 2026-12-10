@@ -1,52 +1,65 @@
 @import 'tailwindcss';
-@import '@fontsource/young-serif/400.css';
-@import '@fontsource-variable/hanken-grotesk/index.css';
+@import '@fontsource-variable/archivo/wdth.css';
 
 /*
-  Duologue design tokens.
-  Two inks — cobalt (person A) and marigold (person B) — on cool paper.
-  `-ink` variants are the text-safe tones (WCAG AA on paper); plain tones are for fills and marks.
+  Duologue design tokens: "two colours, one conversation".
+  Person one is tomato, person two is cyan. Both fills take near-black text (AA);
+  the -ink variants are text-safe on the canvas and on white surfaces.
+  One family, two voices: Archivo expanded + heavy for display, normal width for UI.
 */
 @theme {
-  --font-display: 'Young Serif', Georgia, serif;
-  --font-sans: 'Hanken Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
 
-  --color-paper: #f1f2ee;
-  --color-paper-2: #e7e9e3;
-  --color-raised: #f8f8f5;
-  --color-ink: #1a1c20;
-  --color-ink-2: #5b5f66;
-  --color-ink-3: #9a9ea4;
-  --color-rule: #d6d8d2;
-  --color-rule-strong: #b9bcb5;
-  --color-cobalt: #2f5bea;
-  --color-cobalt-ink: #2449c9;
-  --color-cobalt-soft: #dfe6fc;
-  --color-marigold: #e3a21a;
-  --color-marigold-ink: #8f6200;
-  --color-marigold-soft: #f8ebcc;
-  --color-danger: #b42318;
+  --color-paper: #f3f4f6;
+  --color-paper-2: #e8e9ed;
+  --color-raised: #ffffff;
+  --color-ink: #16161d;
+  --color-ink-2: #5d5e6b;
+  --color-ink-3: #8a8b97;
+  --color-rule: #e1e2e7;
+  --color-rule-strong: #c9cad2;
+  --color-one: #f04a1a;
+  --color-one-ink: #c2360c;
+  --color-one-soft: #fde3da;
+  --color-two: #2ec4e6;
+  --color-two-ink: #00708a;
+  --color-two-soft: #d5f3fa;
+  --color-danger: #c4221a;
 
-  --radius-ctl: 6px;
+  --radius-ctl: 12px;
+  --radius-panel: 20px;
+  --radius-bubble: 26px;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Motion. --spring overshoots ~9% and settles; browsers without linear() get a plain ease-out. */
+:root {
+  --spring: cubic-bezier(0.22, 1, 0.36, 1);
+}
+@supports (animation-timing-function: linear(0, 1)) {
+  :root {
+    --spring: linear(0, 0.0623, 0.2104, 0.3954, 0.5823, 0.7489, 0.8832, 0.9817, 1.046, 1.0813, 1.0943, 1.0915, 1.0792, 1.0622, 1.0443, 1.0278, 1.0142, 1.0039, 0.997, 0.993, 0.9912, 0.9911, 0.9921, 0.9936, 0.9954, 0.997, 0.9983, 0.9994, 1.0001, 1.0006, 1.0008, 1.0008, 1.0008, 1.0006, 1);
+  }
 }
 
 [data-theme='dark'] {
-  --color-paper: #16181c;
-  --color-paper-2: #1e2126;
-  --color-raised: #1b1e22;
-  --color-ink: #ecede8;
-  --color-ink-2: #a3a7ad;
-  --color-ink-3: #6b6f76;
-  --color-rule: #2c3036;
-  --color-rule-strong: #3d424a;
-  --color-cobalt: #7c9bff;
-  --color-cobalt-ink: #9cb3ff;
-  --color-cobalt-soft: #23305a;
-  --color-marigold: #f2b94b;
-  --color-marigold-ink: #f2b94b;
-  --color-marigold-soft: #463718;
-  --color-danger: #ff8a7a;
+  --color-paper: #111216;
+  --color-paper-2: #1f2128;
+  --color-raised: #1a1c21;
+  --color-ink: #f2f2f5;
+  --color-ink-2: #a3a5b1;
+  --color-ink-3: #6e7080;
+  --color-rule: #2a2d35;
+  --color-rule-strong: #3a3d47;
+  --color-one: #ff6a3d;
+  --color-one-ink: #ff8a63;
+  --color-one-soft: #3d2219;
+  --color-two: #4fd6f2;
+  --color-two-ink: #6fddf4;
+  --color-two-soft: #173540;
+  --color-danger: #ff7a6b;
   color-scheme: dark;
 }
 
@@ -55,11 +68,11 @@
     background: var(--color-paper);
     color: var(--color-ink);
     font-family: var(--font-sans);
-    font-feature-settings: 'ss01' on;
+    font-stretch: 100%;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     scroll-behavior: smooth;
-    scroll-padding-top: 5rem;
+    scroll-padding-top: 8rem;
   }
   body {
     min-height: 100dvh;
@@ -67,13 +80,13 @@
     line-height: 1.55;
   }
   ::selection {
-    background: var(--color-cobalt-soft);
-    color: var(--color-ink);
+    background: var(--color-two);
+    color: #16161d;
   }
   :focus-visible {
-    outline: 2px solid var(--color-cobalt);
+    outline: 2.5px solid var(--color-ink);
     outline-offset: 2px;
-    border-radius: 2px;
+    border-radius: 6px;
   }
   button,
   [role='button'],
@@ -81,13 +94,22 @@
   summary {
     cursor: pointer;
   }
+  /* Display voice: expanded, heavy, tight. */
   h1,
   h2,
   h3 {
     font-family: var(--font-display);
-    font-weight: 400;
-    letter-spacing: -0.01em;
+    font-stretch: 125%;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.02;
     text-wrap: balance;
+  }
+  h1.font-sans,
+  h2.font-sans,
+  h3.font-sans {
+    font-stretch: 100%;
+    letter-spacing: normal;
   }
   p {
     text-wrap: pretty;
@@ -95,34 +117,54 @@
 }
 
 @layer components {
-  /* Statistics always use lining tabular figures so columns of numbers align. */
+  /* Statistics always use tabular figures so columns of numbers align. */
   .num {
     font-variant-numeric: tabular-nums lining-nums;
-    font-feature-settings: 'tnum' on, 'lnum' on;
   }
   .display-num {
     font-family: var(--font-display);
-    font-variant-numeric: lining-nums;
-    letter-spacing: -0.02em;
-    line-height: 1;
+    font-stretch: 125%;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums lining-nums;
+    letter-spacing: -0.035em;
+    line-height: 0.95;
   }
   .wrap {
     width: 100%;
-    max-width: 76rem;
+    max-width: 72rem;
     margin-inline: auto;
     padding-inline: clamp(1.25rem, 4vw, 2.5rem);
   }
   .prose-measure {
-    max-width: 38rem;
+    max-width: 36rem;
   }
   .hairline {
     border-color: var(--color-rule);
   }
   .text-a {
-    color: var(--color-cobalt-ink);
+    color: var(--color-one-ink);
   }
   .text-b {
-    color: var(--color-marigold-ink);
+    color: var(--color-two-ink);
+  }
+
+  /* Surfaces. Panels hold neutral content; bubbles belong to a person and point to their side. */
+  .panel {
+    background: var(--color-raised);
+    border-radius: var(--radius-panel);
+  }
+  .bubble-one,
+  .bubble-two {
+    border-radius: var(--radius-bubble);
+    color: #16161d;
+  }
+  .bubble-one {
+    background: var(--color-one);
+    border-bottom-left-radius: 6px;
+  }
+  .bubble-two {
+    background: var(--color-two);
+    border-bottom-right-radius: 6px;
   }
 
   .btn {
@@ -131,26 +173,27 @@
     justify-content: center;
     gap: 0.5rem;
     min-height: 44px;
-    padding: 0 1.15rem;
-    border-radius: var(--radius-ctl);
-    font-weight: 600;
+    padding: 0 1.25rem;
+    border-radius: 999px;
+    font-weight: 650;
     font-size: 0.95rem;
     transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), border-color 160ms var(--ease-out),
-      transform 160ms var(--ease-out);
+      transform 120ms var(--ease-out);
   }
   .btn:active {
-    transform: translateY(1px);
+    transform: scale(0.97);
   }
   .btn-primary {
     background: var(--color-ink);
     color: var(--color-paper);
   }
   .btn-primary:hover {
-    background: var(--color-cobalt-ink);
-    color: #fff;
+    background: var(--color-one);
+    color: #16161d;
   }
   .btn-quiet {
-    border: 1px solid var(--color-rule-strong);
+    background: var(--color-raised);
+    border: 1.5px solid var(--color-rule-strong);
     color: var(--color-ink);
   }
   .btn-quiet:hover {
@@ -158,6 +201,7 @@
   }
   .link {
     text-decoration: underline;
+    text-decoration-thickness: 1.5px;
     text-decoration-color: var(--color-rule-strong);
     text-underline-offset: 3px;
     transition: text-decoration-color 160ms;
@@ -168,32 +212,32 @@
 
   .field {
     min-height: 44px;
-    border: 1px solid var(--color-rule-strong);
-    border-radius: var(--radius-ctl);
+    border: 1.5px solid var(--color-rule-strong);
+    border-radius: 999px;
     background: var(--color-raised);
-    padding: 0 0.75rem;
+    padding: 0 1rem;
     color: var(--color-ink);
     font-size: 0.95rem;
   }
   .field:focus-visible {
     outline-offset: 0;
-    border-color: var(--color-cobalt);
+    border-color: var(--color-ink);
   }
 
-  /* Segmented control */
+  /* Segmented control: a pill track with the chosen option lifted in ink. */
   .seg {
     display: inline-flex;
-    border: 1px solid var(--color-rule-strong);
-    border-radius: var(--radius-ctl);
-    padding: 2px;
+    background: var(--color-paper-2);
+    border-radius: 999px;
+    padding: 3px;
     gap: 2px;
   }
   .seg > button {
     min-height: 36px;
-    padding: 0 0.7rem;
-    border-radius: 4px;
+    padding: 0 0.9rem;
+    border-radius: 999px;
     font-size: 0.85rem;
-    font-weight: 500;
+    font-weight: 550;
     color: var(--color-ink-2);
     transition: background-color 140ms, color 140ms;
   }
@@ -207,19 +251,80 @@
 
   .kicker {
     font-size: 0.875rem;
+    font-weight: 550;
     color: var(--color-ink-2);
   }
 }
 
 @layer utilities {
+  .font-display {
+    font-stretch: 125%;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+  }
+  /* Delays compose: --d is set by the revealed block, --delay / --pd by the element itself. */
   .bar-grow {
     transform-origin: var(--origin, left);
-    animation: bar-grow 900ms var(--ease-out) both;
-    animation-delay: var(--delay, 0ms);
+    animation: bar-grow 1000ms var(--ease-out-expo) both;
+    animation-delay: calc(var(--d, 0ms) + var(--delay, 0ms));
   }
   .fade-in {
-    animation: fade-in 500ms var(--ease-out) both;
-    animation-delay: var(--delay, 0ms);
+    animation: fade-in 600ms var(--ease-out-expo) both;
+    animation-delay: calc(var(--d, 0ms) + var(--delay, 0ms));
+  }
+  .anim-rise {
+    animation: rise 900ms var(--ease-out-expo) both;
+    animation-delay: var(--d, 0ms);
+  }
+
+  /* A bubble arrives like a message: it grows out of its tail corner on a spring. */
+  .anim-pop {
+    animation: pop 760ms var(--spring) both;
+    animation-delay: calc(var(--d, 0ms) + var(--pd, 0ms));
+    transform-origin: 0% 100%;
+  }
+  .bubble-two.anim-pop {
+    transform-origin: 100% 100%;
+  }
+
+  /* Page titles rise word by word out of a mask. */
+  .word-mask {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: bottom;
+    padding-bottom: 0.1em;
+    margin-bottom: -0.1em;
+  }
+  .word-rise {
+    display: inline-block;
+    animation: word-rise 1000ms var(--ease-out-expo) both;
+    animation-delay: var(--d, 0ms);
+  }
+
+  /* Scroll reveal (see useReveal). Hidden only once JS has opted an element in. */
+  [data-reveal]:not([data-in]) {
+    opacity: 0;
+  }
+  [data-reveal][data-in] {
+    animation: rise 900ms var(--ease-out-expo) both;
+    animation-delay: var(--d, 0ms);
+  }
+  /* Inner animations wait for their block to be revealed, then play in sequence with it. */
+  [data-reveal]:not([data-in]) .anim-pop,
+  [data-reveal]:not([data-in]) .bar-grow,
+  [data-reveal]:not([data-in]) .fade-in {
+    animation: none;
+  }
+
+  /* Typing indicator: three dots taking turns. */
+  .typing > span {
+    animation: typing 1.2s ease-in-out infinite;
+  }
+  .typing > span:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+  .typing > span:nth-child(3) {
+    animation-delay: 0.3s;
   }
 }
 
@@ -232,6 +337,38 @@
   from {
     opacity: 0;
     transform: translateY(6px);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+@keyframes word-rise {
+  from {
+    transform: translateY(110%);
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6) translateY(16px);
+  }
+  35% {
+    opacity: 1;
+  }
+}
+@keyframes typing {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
   }
 }
 

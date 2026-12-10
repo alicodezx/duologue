@@ -67,7 +67,7 @@ export function UploadPage() {
               </p>
 
               {state.saved && (
-                <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t hairline pt-6">
+                <div className="mt-10 flex flex-wrap items-center justify-between gap-4">
                   <p className="text-sm">
                     <span className="font-semibold">{state.saved.fileName}</span>
                     <span className="text-ink-2"> is saved on this device, from {fmtDate(state.saved.savedAt)}.</span>
@@ -86,7 +86,7 @@ export function UploadPage() {
           )}
         </section>
 
-        <aside className="lg:border-l lg:hairline lg:pl-10" aria-label="How to export">
+        <aside className="panel self-start p-6 sm:p-8" aria-label="How to export">
           <ExportGuide />
         </aside>
       </main>

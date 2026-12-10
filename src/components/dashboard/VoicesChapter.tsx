@@ -1,7 +1,6 @@
-import { useMemo } from 'react';
+import { useMemo, type CSSProperties } from 'react';
 import { Block, Chapter, Method } from '@/components/shared/Chapter';
 import { MirrorRows } from '@/components/shared/MirrorRows';
-import { Name } from '@/components/shared/Person';
 import { personaFor } from '@/features/analytics/persona';
 import type { Ranked, Who } from '@/features/analytics/types';
 import { fmtDec, fmtInt, fmtPct } from '@/utils/format';
@@ -37,12 +36,10 @@ export function VoicesChapter() {
       title="How you each sound"
       lede="Light-hearted portraits built only from counts: how long, how often, which words. They describe habits, not feelings."
     >
-      <div className="grid gap-px overflow-hidden rounded-[4px] border hairline bg-rule md:grid-cols-2">
+      <div className="grid gap-3 md:grid-cols-2">
         {([0, 1] as const).map((w) => (
-          <article key={w} className={`bg-paper p-6 md:p-8 ${w ? 'md:text-right' : ''}`}>
-            <p className="kicker">
-              <Name who={w}>{names[w]}</Name>
-            </p>
+          <article key={w} className={`${w ? 'bubble-two md:text-right' : 'bubble-one'} anim-pop p-6 md:p-8`} style={{ '--pd': `${w * 160}ms` } as CSSProperties}>
+            <p className="text-[0.95rem] font-semibold">{names[w]}</p>
             <h3 className="mt-2 text-[clamp(1.7rem,3vw,2.3rem)] leading-tight">{personas[w].title}</h3>
             <ul className={`mt-5 space-y-3 text-[0.98rem] ${w ? 'md:ml-auto' : ''} max-w-[28rem]`}>
               {personas[w].lines.map((l) => (
@@ -73,7 +70,7 @@ export function VoicesChapter() {
                 <button
                   type="button"
                   onClick={() => search(p)}
-                  className="inline-flex min-h-[40px] items-center gap-2 rounded-full border hairline px-3.5 text-sm hover:border-ink"
+                  className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-transparent bg-raised px-3.5 text-sm hover:border-ink"
                 >
                   {p} <span className="num text-xs text-ink-2">{fmtInt(n)}</span>
                 </button>
@@ -110,7 +107,7 @@ function WordBars({ words, who, onPick }: { words: Ranked; who: Who; onPick: (w:
           <button type="button" onClick={() => onPick(word)} className="group grid min-h-[34px] w-full grid-cols-[7.5rem_1fr_auto] items-center gap-3 text-left text-sm">
             <span className="truncate group-hover:underline">{word}</span>
             <span className="h-2 rounded-full bg-paper-2">
-              <span className={`bar-grow block h-full rounded-full ${who ? 'bg-marigold' : 'bg-cobalt'}`} style={{ width: `${(n / max) * 100}%` }} />
+              <span className={`bar-grow block h-full rounded-full ${who ? 'bg-two' : 'bg-one'}`} style={{ width: `${(n / max) * 100}%` }} />
             </span>
             <span className="num w-12 text-right text-ink-2">{fmtInt(n)}</span>
           </button>

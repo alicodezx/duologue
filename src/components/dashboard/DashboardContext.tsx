@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useMemo, useState, type ReactNo
 import type { Analysis } from '@/features/analytics/types';
 import type { ExploreQuery } from '@/features/explore/search';
 import type { Message } from '@/features/parser/whatsappParser';
+import { goChapter } from './chapters';
 
 export interface ExploreRequest extends ExploreQuery {
   /** Human description of where the request came from, e.g. "Messages on 3 May 2025". */
@@ -14,7 +15,7 @@ interface Ctx {
   a: Analysis;
   messages: Message[];
   request: ExploreRequest | null;
-  /** Sends the explorer a query and scrolls to it. */
+  /** Sends the explorer a query and opens its page. */
   explore: (q: ExploreRequest) => void;
   /** Incremented on each request so the explorer can react to repeated identical requests. */
   requestId: number;
@@ -28,7 +29,7 @@ export function DashboardProvider({ a, messages, children }: { a: Analysis; mess
   const explore = useCallback((q: ExploreRequest) => {
     setRequest(q);
     setRequestId((n) => n + 1);
-    requestAnimationFrame(() => document.getElementById('explore')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    goChapter('explore');
   }, []);
   const value = useMemo(() => ({ a, messages, request, explore, requestId }), [a, messages, request, explore, requestId]);
   return <DashCtx.Provider value={value}>{children}</DashCtx.Provider>;

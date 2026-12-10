@@ -22,7 +22,7 @@ export function DateOrderPicker({ sample, onChoose }: { sample: [number, number,
       </p>
       <div className="mt-8 grid gap-3 sm:grid-cols-2">
         {options.map(([o, label]) => (
-          <button key={o} type="button" onClick={() => onChoose(o)} className="rounded-[6px] border hairline p-5 text-left hover:border-ink">
+          <button key={o} type="button" onClick={() => onChoose(o)} className="rounded-[var(--radius-panel)] border-2 border-transparent bg-raised p-5 text-left hover:border-ink">
             <span className="block font-semibold">{label}</span>
             {sample && <span className="mt-1 block text-sm text-ink-2">First message: {read(o)}</span>}
           </button>

@@ -10,6 +10,13 @@ function Screens() {
   const { state } = useApp();
   const { phase } = state;
 
+  // Chapter pages live in the URL hash (#/replies); outside the dashboard, drop it.
+  useEffect(() => {
+    if (phase !== 'dashboard' && window.location.hash.startsWith('#/')) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  }, [phase]);
+
   // Warn before leaving with an unsaved analysis open.
   useEffect(() => {
     if (phase !== 'dashboard' || state.persisted) return;

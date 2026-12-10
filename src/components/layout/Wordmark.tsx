@@ -1,14 +1,12 @@
-/** The Duologue mark: two offset bars meeting at a spine — one line from each person. */
+/** The Duologue mark: two chat bubbles, one from each side, overlapping where the conversation happens. */
 export function Wordmark({ className = '' }: { className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-2.5 ${className}`}>
-      <svg aria-hidden width="22" height="18" viewBox="0 0 22 18" className="shrink-0">
-        <rect x="0" y="1" width="10" height="4.5" rx="2.25" fill="var(--color-cobalt)" />
-        <rect x="12" y="7" width="10" height="4.5" rx="2.25" fill="var(--color-marigold)" />
-        <rect x="3" y="13" width="7" height="4.5" rx="2.25" fill="var(--color-cobalt)" />
-        <rect x="10.5" y="0" width="1" height="18" fill="currentColor" opacity="0.35" />
+    <span className={`inline-flex items-center gap-2 ${className}`}>
+      <svg aria-hidden width="26" height="22" viewBox="0 0 26 22" className="shrink-0">
+        <path d="M0 8a8 8 0 0 1 8-8h3a8 8 0 0 1 0 16H2.5A2.5 2.5 0 0 1 0 13.5Z" fill="var(--color-one)" />
+        <path d="M26 14a8 8 0 0 0-8-8h-3a8 8 0 0 0 0 16h8.5a2.5 2.5 0 0 0 2.5-2.5Z" fill="var(--color-two)" style={{ mixBlendMode: 'multiply' }} />
       </svg>
-      <span className="font-display text-[1.3rem] leading-none tracking-[-0.01em]">Duologue</span>
+      <span className="font-display text-[1.25rem] leading-none font-extrabold tracking-[-0.03em] [font-stretch:125%]">duologue</span>
     </span>
   );
 }

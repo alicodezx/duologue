@@ -127,7 +127,7 @@ export function ExploreChapter() {
         </div>
       </div>
 
-      <div className="mt-6 flex flex-wrap items-center gap-3 border-b hairline pb-3" aria-live="polite">
+      <div className="mt-6 flex flex-wrap items-center gap-3 pb-1" aria-live="polite">
         <p className="num text-sm">
           {label && <span className="font-semibold">{label}: </span>}
           <span className="font-semibold">{fmtInt(results.length)}</span> {results.length === 1 ? 'message' : 'messages'}
@@ -152,7 +152,7 @@ export function ExploreChapter() {
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <span className="mr-1 text-sm text-ink-2">Try:</span>
           {a.voices.topWords.slice(0, 10).map(([w]) => (
-            <button key={w} type="button" onClick={() => setText(w)} className="min-h-[36px] rounded-full border hairline px-3 text-sm hover:border-ink">
+            <button key={w} type="button" onClick={() => setText(w)} className="min-h-[36px] rounded-full bg-raised px-3 text-sm hover:border-ink">
               {w}
             </button>
           ))}
@@ -178,7 +178,7 @@ function ResultList({ results, needle, selected, onOpen }: { results: number[]; 
 
   if (!results.length) {
     return (
-      <div className="grid h-[34rem] place-items-center rounded-[4px] border border-dashed hairline text-center">
+      <div className="grid h-[34rem] place-items-center rounded-[var(--radius-panel)] border-2 border-dashed border-rule-strong text-center">
         <div className="max-w-xs px-6">
           <p className="font-display text-xl">Nothing matches</p>
           <p className="mt-2 text-sm text-ink-2">Try a shorter word, a wider date range, or clear the filters.</p>
@@ -188,7 +188,7 @@ function ResultList({ results, needle, selected, onOpen }: { results: number[]; 
   }
 
   return (
-    <div ref={parent} className="h-[34rem] overflow-y-auto overscroll-contain rounded-[4px] border hairline" tabIndex={0} aria-label="Search results">
+    <div ref={parent} className="h-[34rem] overflow-y-auto overscroll-contain rounded-[var(--radius-panel)] bg-raised" tabIndex={0} aria-label="Search results">
       <div style={{ height: v.getTotalSize(), position: 'relative' }}>
         {v.getVirtualItems().map((row) => {
           const p = results[row.index];
@@ -231,7 +231,7 @@ function ContextPanel({ position, onClose }: { position: number | null; onClose:
 
   if (position === null || position < 0) {
     return (
-      <div className="hidden h-[34rem] place-items-center rounded-[4px] bg-paper-2 text-center lg:grid">
+      <div className="hidden h-[34rem] place-items-center rounded-[var(--radius-panel)] bg-paper-2 text-center lg:grid">
         <p className="max-w-xs px-6 text-sm text-ink-2">Choose “Show in conversation” on any message to see it with the messages around it.</p>
       </div>
     );
@@ -241,7 +241,7 @@ function ContextPanel({ position, onClose }: { position: number | null; onClose:
   const slice = messages.slice(start, end);
 
   return (
-    <section aria-label="Message in context" className="scroll-mt-32 flex h-[34rem] flex-col rounded-[4px] border hairline bg-raised">
+    <section aria-label="Message in context" className="scroll-mt-32 flex h-[34rem] flex-col overflow-hidden rounded-[var(--radius-panel)] bg-raised">
       <header className="flex items-center justify-between border-b hairline px-4 py-2">
         <p className="num text-sm text-ink-2">{fmtDate(messages[position].ts)}</p>
         <button type="button" onClick={onClose} className="grid size-10 place-items-center rounded-full hover:bg-paper-2" aria-label="Close conversation view">

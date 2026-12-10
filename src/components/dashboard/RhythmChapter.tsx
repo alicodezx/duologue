@@ -62,8 +62,8 @@ export function RhythmChapter() {
         }
       >
         <div className="mb-2 flex gap-5 text-sm" aria-hidden>
-          <span className="flex items-center gap-2"><span className="h-0.5 w-5 bg-cobalt" /> {names[0]}</span>
-          <span className="flex items-center gap-2"><span className="h-0.5 w-5 border-t-2 border-dashed border-marigold" /> {names[1]}</span>
+          <span className="flex items-center gap-2"><span className="h-0.5 w-5 bg-one" /> {names[0]}</span>
+          <span className="flex items-center gap-2"><span className="h-0.5 w-5 border-t-2 border-dashed border-two" /> {names[1]}</span>
         </div>
         <ActivityChart months={r.monthly} names={names} shifts={shifts} onMonth={openMonth} />
       </Block>
@@ -92,7 +92,7 @@ export function RhythmChapter() {
           </Block>
 
           <Block title="Busiest days">
-            <ol className="divide-y divide-rule border-y hairline">
+            <ol className="panel divide-y divide-rule px-5">
               {r.topDays.slice(0, 5).map((d) => (
                 <li key={d.day}>
                   <button
@@ -119,7 +119,7 @@ export function RhythmChapter() {
         <DayHourHeatmap grid={r.grid} />
       </Block>
 
-      <div className="mt-16 grid gap-x-10 gap-y-8 border-t hairline pt-8 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-16 grid grid-cols-1 gap-px overflow-hidden rounded-[var(--radius-panel)] bg-rule sm:grid-cols-2 lg:grid-cols-4">
         {silence && (
           <Fact label="Longest silence" value={fmtDuration(silence.to - silence.from)} note={`${fmtDate(silence.from)} to ${fmtDate(silence.to)}`} />
         )}
@@ -155,7 +155,7 @@ export function RhythmChapter() {
 
 export function Fact({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
-    <div>
+    <div className="bg-raised p-6">
       <p className="text-sm text-ink-2">{label}</p>
       <p className="num mt-1 font-display text-[1.75rem] leading-tight">{value}</p>
       {note && <p className="num mt-1 text-sm text-ink-2">{note}</p>}

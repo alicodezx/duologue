@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { fmtHour } from '@/utils/format';
 
 // Illustrative shape only (clearly labelled as an example): one late-night writer, one daytime writer.
@@ -26,28 +27,28 @@ export function DuetPreview() {
           <div key={h} className="grid h-[15px] grid-cols-[1fr_2.6rem_1fr] items-center sm:h-[17px]">
             <div className="flex justify-end">
               <span
-                className="bar-grow block h-[9px] rounded-l-full bg-cobalt sm:h-[11px]"
+                className="bar-grow block h-[9px] rounded-l-full bg-one sm:h-[11px]"
                 style={{ width: `${(a / MAX) * 100}%`, ['--origin' as string]: 'right', ['--delay' as string]: `${200 + h * 35}ms` }}
               />
             </div>
             <span className="num text-center text-[10px] text-ink-3">{h % 3 === 0 ? fmtHour(h).replace(' ', '') : ''}</span>
             <div>
               <span
-                className="bar-grow block h-[9px] rounded-r-full bg-marigold sm:h-[11px]"
+                className="bar-grow block h-[9px] rounded-r-full bg-two sm:h-[11px]"
                 style={{ width: `${(B[h] / MAX) * 100}%`, ['--delay' as string]: `${200 + h * 35}ms` }}
               />
             </div>
           </div>
         ))}
       </div>
-      <figcaption className="mt-5 grid grid-cols-2 gap-4 border-t hairline pt-4 text-sm">
-        <span>
-          <span className="block text-ink-2">Maya usually replies in</span>
-          <span className="num font-display text-2xl text-a">48s</span>
+      <figcaption className="mt-5 grid grid-cols-2 gap-3 text-sm">
+        <span className="bubble-one anim-pop block p-4" style={{ '--pd': '1100ms' } as CSSProperties}>
+          <span className="block font-medium">Maya replies in</span>
+          <span className="num font-display text-[1.9rem] leading-none">48s</span>
         </span>
-        <span className="text-right">
-          <span className="block text-ink-2">Sam usually replies in</span>
-          <span className="num font-display text-2xl text-b">3m 10s</span>
+        <span className="bubble-two anim-pop block p-4 text-right" style={{ '--pd': '1260ms' } as CSSProperties}>
+          <span className="block font-medium">Sam replies in</span>
+          <span className="num font-display text-[1.9rem] leading-none">3m 10s</span>
         </span>
       </figcaption>
       <p className="mt-3 text-xs text-ink-3">An example conversation, for illustration.</p>

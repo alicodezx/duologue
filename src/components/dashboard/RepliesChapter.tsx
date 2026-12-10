@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { ReplyHistogram } from '@/components/charts/ReplyHistogram';
 import { Block, Chapter, Method } from '@/components/shared/Chapter';
 import { Name, short } from '@/components/shared/Person';
@@ -63,16 +64,17 @@ export function RepliesChapter() {
         )
       }
     >
-      <div className="grid grid-cols-2 gap-6 border-b hairline pb-10">
+      <div className="grid grid-cols-2 gap-3">
         {([0, 1] as const).map((w) => (
-          <div key={w} className={w ? 'text-right' : ''}>
-            <p className="kicker">{short(names[w])} typically replies in</p>
-            <p className={`display-num mt-2 text-[clamp(2.2rem,6vw,4.5rem)] ${w ? 'text-b' : 'text-a'}`}>{fmtDuration(R.people[w].median)}</p>
+          <div key={w} className={`${w ? 'bubble-two text-right' : 'bubble-one'} anim-pop flex flex-col gap-2 p-5 md:p-8`} style={{ '--pd': `${w * 160}ms` } as CSSProperties}>
+            <p className="text-[0.95rem] font-semibold">{short(names[w])} typically replies in</p>
+            <p className="display-num text-[clamp(2.4rem,7vw,5rem)]">{fmtDuration(R.people[w].median)}</p>
           </div>
         ))}
       </div>
 
-      <table className="mt-8 w-full text-sm">
+      <div className="panel mt-3 px-5 py-2 md:px-6">
+      <table className="w-full text-sm">
         <caption className="sr-only">Reply statistics per person</caption>
         <thead>
           <tr className="text-ink-2">
@@ -107,6 +109,7 @@ export function RepliesChapter() {
           </tr>
         </tbody>
       </table>
+      </div>
 
       <Block className="mt-16" title="How replies are spread" note="Each person's replies as a share of all their replies, so different volumes compare fairly.">
         <ReplyHistogram bins={R.bins} histograms={[R.people[0].histogram, R.people[1].histogram]} names={names} maxMs={a.options.sessionGapMs} />

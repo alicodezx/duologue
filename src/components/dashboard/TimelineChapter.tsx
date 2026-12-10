@@ -70,7 +70,7 @@ export function TimelineChapter() {
                   <span
                     className={`size-3 rounded-full border-2 transition-colors ${
                       e.type === 'silence' ? 'border-ink-3 bg-paper' : e.type === 'slump' ? 'border-ink-2 bg-paper' : 'border-ink bg-ink'
-                    } ${isOpen ? 'ring-4 ring-cobalt-soft' : ''}`}
+                    } ${isOpen ? 'ring-4 ring-one-soft' : ''}`}
                   />
                 </span>
                 <span>

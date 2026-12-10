@@ -19,8 +19,8 @@ export function DashboardHeader() {
   }, [confirming]);
 
   return (
-    <header className="sticky top-0 z-30 border-b hairline bg-paper/92 backdrop-blur-[6px]">
-      <div className="wrap flex min-h-16 items-center gap-4">
+    <header className="sticky top-0 z-30 bg-paper/90 backdrop-blur-md">
+      <div className="wrap flex min-h-16 items-center gap-2 sm:gap-4">
         <button type="button" onClick={() => actions.go('landing')} aria-label="Duologue home" className="shrink-0">
           <Wordmark />
         </button>
@@ -35,7 +35,7 @@ export function DashboardHeader() {
           <label className="flex items-center gap-2 text-sm text-ink-2" title="How long a silence must last before the next message counts as a new conversation">
             <span className="sr-only sm:not-sr-only">Conversation gap</span>
             <select
-              className="field min-h-[36px] py-0 pr-7 text-sm"
+              className="field min-h-[38px] rounded-full py-0 pr-7 pl-3 text-sm font-medium sm:pl-4"
               value={state.sessionGapMs}
               onChange={(e) => actions.setSessionGap(Number(e.target.value))}
             >
@@ -50,7 +50,7 @@ export function DashboardHeader() {
           <ThemeToggle />
           {confirming ? (
             <div className="flex items-center gap-1" role="group" aria-label="Confirm clearing">
-              <button ref={confirmRef} type="button" className="btn min-h-[40px] bg-danger px-3 text-sm text-white" onClick={() => actions.clearAll()}>
+              <button ref={confirmRef} type="button" className="btn min-h-[40px] bg-danger px-4 text-sm text-white" onClick={() => actions.clearAll()}>
                 Clear chat
               </button>
               <button type="button" className="btn min-h-[40px] px-3 text-sm text-ink-2" onClick={() => setConfirming(false)}>
@@ -58,7 +58,7 @@ export function DashboardHeader() {
               </button>
             </div>
           ) : (
-            <button type="button" className="btn btn-quiet min-h-[40px] px-3 text-sm" onClick={() => setConfirming(true)}>
+            <button type="button" className="btn btn-quiet min-h-[40px] px-3 text-sm sm:px-4" onClick={() => setConfirming(true)}>
               Clear
             </button>
           )}

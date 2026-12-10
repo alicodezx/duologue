@@ -28,7 +28,7 @@ export function Dropzone({ onFile }: Props) {
       }}
       onDragLeave={() => setOver(false)}
       onDrop={onDrop}
-      className={`relative rounded-[6px] border-2 border-dashed transition-colors ${over ? 'border-cobalt bg-cobalt-soft/50' : 'border-rule-strong bg-raised hover:border-ink-2'}`}
+      className={`relative rounded-[var(--radius-panel)] border-2 border-dashed transition-colors ${over ? 'border-one bg-one-soft/50' : 'border-rule-strong bg-raised hover:border-ink-2'}`}
     >
       <input
         ref={input}
@@ -42,7 +42,7 @@ export function Dropzone({ onFile }: Props) {
           e.target.value = '';
         }}
       />
-      <label htmlFor="chat-file" className="flex rounded-[4px] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-cobalt min-h-[17rem] flex-col items-center justify-center gap-4 px-6 py-10 text-center">
+      <label htmlFor="chat-file" className="flex rounded-[var(--radius-panel)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-ink min-h-[17rem] flex-col items-center justify-center gap-4 px-6 py-10 text-center">
         <span className="grid size-14 place-items-center rounded-full bg-paper-2">
           <FileText className="size-6 text-ink-2" aria-hidden />
         </span>

@@ -1,8 +1,8 @@
+import type { CSSProperties } from 'react';
 import { Chapter } from '@/components/shared/Chapter';
 import { Counter } from '@/components/shared/Counter';
 import { MessageQuote } from '@/components/shared/MessageQuote';
 import { Name, short } from '@/components/shared/Person';
-import { SplitBar } from '@/components/shared/SplitBar';
 import { positionOf } from '@/features/explore/search';
 import type { MessageKind } from '@/features/parser/messageTypes';
 import { fmtDate, fmtDec, fmtInt, fmtPct, fmtSpan } from '@/utils/format';
@@ -34,37 +34,34 @@ export function OverviewChapter() {
 
   return (
     <Chapter id="overview" index={1} title="The shape of it">
-      <p className="max-w-[46rem] font-display text-[clamp(1.6rem,3.2vw,2.35rem)] leading-[1.22]">
+      <p className="max-w-[44rem] text-[clamp(1.3rem,2.4vw,1.75rem)] leading-snug font-medium tracking-[-0.01em]">
         Over <span className="whitespace-nowrap">{fmtSpan(o.spanDays)}</span>, <Name who={0}>{p0.name}</Name> and{' '}
         <Name who={1}>{p1.name}</Name> exchanged <Counter value={o.totalMessages} className="num" /> messages: about{' '}
         <span className="num">{fmtDec(o.avgPerCalendarDay)}</span> a day, from {first ? fmtDate(first.ts) : '—'} to{' '}
         {last ? fmtDate(last.ts) : '—'}.
       </p>
 
-      <div className="mt-12 grid gap-x-10 gap-y-3 md:grid-cols-[1fr_auto_1fr] md:items-end">
-        <div>
-          <p className="kicker">{short(p0.name)} sent</p>
-          <p className="display-num text-a text-[clamp(2.4rem,5vw,3.6rem)]">
-            <Counter value={p0.messages} />
-          </p>
-        </div>
-        <p className="hidden pb-3 text-sm text-ink-2 md:block">messages</p>
-        <div className="md:text-right">
-          <p className="kicker">{short(p1.name)} sent</p>
-          <p className="display-num text-b text-[clamp(2.4rem,5vw,3.6rem)]">
-            <Counter value={p1.messages} />
-          </p>
-        </div>
-        <div className="md:col-span-3">
-          <SplitBar values={[p0.messages, p1.messages]} label="Share of messages" height={18} />
-        </div>
+      <div className="mt-10 grid gap-3 md:grid-cols-2">
+        {([0, 1] as const).map((w) => {
+          const p = a.people[w];
+          const share = o.totalMessages ? p.messages / o.totalMessages : 0;
+          return (
+            <div key={w} className={`${w === 0 ? 'bubble-one' : 'bubble-two md:text-right'} anim-pop flex flex-col gap-2 p-6 md:p-8`} style={{ '--pd': `${w * 160}ms` } as CSSProperties}>
+              <p className="text-lg font-semibold">{p.name}</p>
+              <p className="display-num text-[clamp(3.2rem,8vw,6rem)]">
+                <Counter value={p.messages} />
+              </p>
+              <p className="num text-[0.95rem] font-medium">messages, {fmtPct(share)} of the chat</p>
+            </div>
+          );
+        })}
       </div>
 
-      <dl className="mt-14 grid grid-cols-1 border-t hairline sm:grid-cols-2 lg:grid-cols-3">
+      <dl className="mt-3 grid grid-cols-1 gap-px overflow-hidden rounded-[var(--radius-panel)] bg-rule sm:grid-cols-2 lg:grid-cols-3">
         {stats.map((s) => (
-          <div key={s.label} className="flex flex-col gap-1 border-b hairline py-5 sm:pr-6">
+          <div key={s.label} className="flex flex-col gap-1 bg-raised p-6">
             <dt className="text-sm text-ink-2">{s.label}</dt>
-            <dd className="num text-2xl font-semibold tracking-tight">{s.total}</dd>
+            <dd className="num text-[1.75rem] leading-tight font-bold tracking-[-0.02em] [font-stretch:112%]">{s.total}</dd>
             {s.split && (
               <dd className="num flex gap-4 text-sm">
                 <span className="text-a">{short(p0.name)} {s.split[0]}</span>
@@ -79,13 +76,13 @@ export function OverviewChapter() {
         <div className="space-y-10">
           {first && (
             <div>
-              <h3 className="mb-3 font-sans text-[0.95rem] font-semibold">Where it starts</h3>
+              <h3 className="mb-3 text-[1.15rem]">Where it starts</h3>
               <MessageQuote m={first} names={a.names} clamp={200} />
             </div>
           )}
           {last && (
             <div>
-              <h3 className="mb-3 font-sans text-[0.95rem] font-semibold">The latest</h3>
+              <h3 className="mb-3 text-[1.15rem]">The latest</h3>
               <MessageQuote m={last} names={a.names} clamp={200} />
             </div>
           )}
@@ -93,7 +90,7 @@ export function OverviewChapter() {
         <div className="space-y-10">
           {longest && (
             <div>
-              <h3 className="mb-3 font-sans text-[0.95rem] font-semibold">
+              <h3 className="mb-3 text-[1.15rem]">
                 The longest message, at <span className="num">{fmtInt(Math.max(p0.longestChars, p1.longestChars))}</span> characters
               </h3>
               <MessageQuote m={longest} names={a.names} clamp={320} align="start" />
@@ -103,10 +100,10 @@ export function OverviewChapter() {
             </div>
           )}
           <div>
-            <h3 className="font-sans text-[0.95rem] font-semibold">What was sent</h3>
-            <ul className="mt-3 divide-y divide-rule border-y hairline">
+            <h3 className="text-[1.15rem]">What was sent</h3>
+            <ul className="panel mt-3 divide-y divide-rule px-5">
               {kinds.map(([k, n]) => (
-                <li key={k} className="flex items-center justify-between gap-4 py-2 text-sm">
+                <li key={k} className="flex items-center justify-between gap-4 py-2.5 text-sm">
                   <span>{KIND_LABEL[k] ?? k}</span>
                   <span className="num flex items-center gap-3">
                     <span className="h-1.5 rounded-full bg-ink-3" style={{ width: `${Math.max(2, (n / o.totalMessages) * 120)}px` }} aria-hidden />

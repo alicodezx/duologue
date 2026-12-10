@@ -2,8 +2,8 @@ import type { ReactNode } from 'react';
 import type { Who } from '@/features/analytics/types';
 
 export const PERSON_TEXT = ['text-a', 'text-b'] as const;
-export const PERSON_BG = ['bg-cobalt', 'bg-marigold'] as const;
-export const PERSON_SOFT = ['bg-cobalt-soft', 'bg-marigold-soft'] as const;
+export const PERSON_BG = ['bg-one', 'bg-two'] as const;
+export const PERSON_SOFT = ['bg-one-soft', 'bg-two-soft'] as const;
 
 /** A participant's name in their ink. Colour is never the only cue: names are always written out. */
 export function Name({ who, children, className = '' }: { who: Who; children: ReactNode; className?: string }) {

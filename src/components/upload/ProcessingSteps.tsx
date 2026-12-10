@@ -24,12 +24,16 @@ export function ProcessingSteps({ done, fileName }: { done: Stage[]; fileName: s
           const finished = i < reached || (i === reached && i < current);
           const active = i === reached;
           return (
-            <li key={s} className={`flex min-h-[36px] items-center gap-3 transition-colors ${i > reached ? 'text-ink-3' : 'text-ink'}`}>
-              <span className="grid size-5 place-items-center" aria-hidden>
+            <li key={s} className={`flex min-h-[40px] items-center gap-3 transition-colors duration-500 ${i > reached ? 'text-ink-3' : 'text-ink'}`}>
+              <span className="grid w-9 shrink-0 place-items-center" aria-hidden>
                 {finished ? (
-                  <Check className="size-4 text-cobalt-ink" />
+                  <Check className="anim-pop size-4 text-one-ink" />
                 ) : active ? (
-                  <span className="size-2 animate-pulse rounded-full bg-marigold" />
+                  <span className="bubble-two typing flex items-center gap-[3px] px-2 py-1.5">
+                    <span className="size-[5px] rounded-full bg-ink" />
+                    <span className="size-[5px] rounded-full bg-ink" />
+                    <span className="size-[5px] rounded-full bg-ink" />
+                  </span>
                 ) : (
                   <span className="size-1.5 rounded-full bg-rule-strong" />
                 )}

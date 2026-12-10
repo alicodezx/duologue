@@ -87,4 +87,4 @@ Chat exports are listed in `.gitignore` (`WhatsApp Chat with *.txt`) so a real c
 
 ## Tech
 
-React 18, TypeScript, Vite, Tailwind CSS v4, ECharts, TanStack Virtual, Lucide icons, self-hosted fonts (Young Serif and Hanken Grotesk). There are no external requests at runtime, and a Content Security Policy is set in `index.html`.
+React 18, TypeScript, Vite, Tailwind CSS v4, ECharts, TanStack Virtual, Lucide icons, a self-hosted variable font (Archivo, using its width axis for display type). There are no external requests at runtime, and a Content Security Policy is set in `index.html`.
