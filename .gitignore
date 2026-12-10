@@ -6,3 +6,6 @@ dist/
 
 # Private chat exports: never commit real conversations.
 WhatsApp Chat with *.txt
+
+.vercel
+.env*
