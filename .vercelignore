@@ -1,0 +1,6 @@
+# Never upload private chat exports or local build output to Vercel.
+WhatsApp Chat with *.txt
+*.txt
+node_modules
+dist
+.superpowers
