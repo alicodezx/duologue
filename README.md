@@ -2,6 +2,8 @@
 
 Private analytics for a WhatsApp conversation between two people. Drop in a chat export and get an editorial-style read of it: when you talk, how fast you each reply, how you each write, your emoji, a set of awards, a timeline of notable moments, and a searchable archive.
 
+**Live: [duologue-app.vercel.app](https://duologue-app.vercel.app)**
+
 **Everything runs in your browser.** The file is parsed and analysed in a Web Worker on your device. Nothing is uploaded, logged or sent anywhere, and nothing is saved unless you tick "Keep on this device" (which stores it in this browser's IndexedDB, and can be cleared at any time).
 
 ## Requirements
@@ -30,7 +32,16 @@ Then open the address Vite prints (by default http://localhost:5173).
 | `npm run build`     | Type-check and build a production bundle to `dist/`  |
 | `npm run preview`   | Serve the production build locally                   |
 
-The production build is a static site: the contents of `dist/` can be hosted on any static host (GitHub Pages, Netlify, Cloudflare Pages, or a plain web server). No backend is needed.
+The production build is a static site: the contents of `dist/` can be hosted on any static host. No backend is needed.
+
+## Deployment
+
+The live site is hosted on [Vercel](https://vercel.com) at https://duologue-app.vercel.app. The GitHub repo is connected to the Vercel project, so:
+
+- every push to `main` builds and deploys to production automatically;
+- pushes to other branches get their own preview URL.
+
+Build settings live in `vercel.json` (Vite, `npm run build`, output `dist/`, plus caching and security headers). `.vercelignore` keeps chat exports and local files from ever being uploaded. To deploy by hand from your machine: `npx vercel@latest deploy --prod`.
 
 ## Getting a chat export
 
