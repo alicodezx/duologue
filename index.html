@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Duologue turns a WhatsApp chat export between two people into a private, interactive story of how you talk. Everything runs in your browser." />
+    <meta name="theme-color" content="#f1f2ee" />
+    <!-- No external requests: fonts are bundled, nothing is tracked. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' ws:; script-src 'self' 'unsafe-inline'" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Duologue — the shape of your conversation</title>
+    <script>
+      try {
+        const t = localStorage.getItem('duologue-theme');
+        const dark = t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        if (dark) document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

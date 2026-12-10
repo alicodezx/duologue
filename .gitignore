@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.playwright-mcp/
+*.log
+.DS_Store
+
+# Private chat exports: never commit real conversations.
+WhatsApp Chat with *.txt
