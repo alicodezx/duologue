@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Copy, Download, Share2 } from 'lucide-react';
+import { Check, Copy, Download, Link2, Share2 } from 'lucide-react';
 import type { Analysis } from '@/features/analytics/types';
 import { buildRecap } from '@/features/story/story';
+import { cardLink } from '@/features/story/recapLink';
 import { cardBlob, drawRecap, loadCardEmoji, loadCardFonts } from '@/features/story/recapCard';
 
-type Status = 'idle' | 'copied' | 'saved' | 'failed';
+type Status = 'idle' | 'copied' | 'linked' | 'saved' | 'failed';
 
 /**
  * The recap image, drawn on a canvas in the browser. Nothing is uploaded: download, copy and
@@ -31,7 +32,7 @@ export function RecapShare({ a }: { a: Analysis }) {
 
   useEffect(() => {
     if (status === 'idle') return;
-    const t = window.setTimeout(() => setStatus('idle'), 2400);
+    const t = window.setTimeout(() => setStatus('idle'), status === 'linked' ? 5000 : 2400);
     return () => window.clearTimeout(t);
   }, [status]);
 
@@ -64,6 +65,16 @@ export function RecapShare({ a }: { a: Analysis }) {
     }
   };
 
+  // The link carries the card's figures in its #fragment, which never reaches a server.
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(cardLink(recap, showNames));
+      setStatus('linked');
+    } catch {
+      setStatus('failed');
+    }
+  };
+
   const [canShare, setCanShare] = useState(false);
   useEffect(() => {
     if (!ready || !navigator.canShare) return;
@@ -83,7 +94,7 @@ export function RecapShare({ a }: { a: Analysis }) {
         ref={canvas}
         role="img"
         aria-label={`Recap image: ${recap.total.toLocaleString('en-US')} messages over ${recap.span}.`}
-        className="anim-pop mx-auto aspect-[4/5] w-full max-w-[15rem] rounded-[22px] bg-paper sm:max-w-[19rem] md:max-w-none"
+        className="anim-pop mx-auto aspect-[4/5] w-full max-w-[15rem] rounded-[22px] bg-paper ring-1 ring-rule-strong sm:max-w-[19rem] md:max-w-none"
         style={{ '--pd': '120ms' } as React.CSSProperties}
       />
       <div className="anim-rise" style={{ '--d': '260ms' } as React.CSSProperties}>
@@ -114,6 +125,9 @@ export function RecapShare({ a }: { a: Analysis }) {
               {status === 'copied' ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />} Copy image
             </button>
           )}
+          <button type="button" className="btn btn-quiet" onClick={copyLink}>
+            {status === 'linked' ? <Check className="size-4" aria-hidden /> : <Link2 className="size-4" aria-hidden />} Copy link
+          </button>
           {canShare && (
             <button type="button" className="btn btn-quiet" disabled={!ready} onClick={share}>
               <Share2 className="size-4" aria-hidden /> Share
@@ -123,6 +137,7 @@ export function RecapShare({ a }: { a: Analysis }) {
         <p className="mt-3 min-h-5 text-sm opacity-75" role="status">
           {status === 'copied' && 'Copied. Paste it anywhere.'}
           {status === 'saved' && 'Saved as duologue-recap.png.'}
+          {status === 'linked' && `Link copied. It shows this card${showNames ? ', names included' : ''}, and holds only these numbers, never your messages.`}
           {status === 'failed' && 'That didn’t work in this browser. Try Save image instead.'}
         </p>
       </div>

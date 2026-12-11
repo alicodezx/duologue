@@ -1,4 +1,6 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { CardPage } from '@/pages/CardPage';
+import { CARD_PREFIX, readCardLink } from '@/features/story/recapLink';
 import { AppStateProvider, useApp, useIsSaved } from '@/state/AppState';
 import { SAMPLE_FILE } from '@/features/sample/sampleMeta';
 import { LandingPage } from '@/pages/LandingPage';
@@ -11,6 +13,13 @@ function Screens() {
   const { state } = useApp();
   const saved = useIsSaved();
   const { phase } = state;
+  // A shared recap link (#card=…) shows that card, whatever else is open.
+  const [cardHash, setCardHash] = useState(() => (location.hash.startsWith(CARD_PREFIX) ? location.hash : null));
+  useEffect(() => {
+    const on = () => setCardHash(location.hash.startsWith(CARD_PREFIX) ? location.hash : null);
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
+  }, []);
 
   // Chapter pages live in the URL hash (#/replies); outside the dashboard, drop it.
   useEffect(() => {
@@ -27,6 +36,7 @@ function Screens() {
     return () => window.removeEventListener('beforeunload', h);
   }, [phase, saved, state.fileName]);
 
+  if (cardHash !== null) return <CardPage card={readCardLink(cardHash)} />;
   if (phase === 'landing') return <LandingPage />;
   if (phase === 'dashboard') {
     return (
