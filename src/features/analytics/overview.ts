@@ -1,11 +1,12 @@
 import type { MessageKind } from '../parser/messageTypes';
+import { mediaType } from '../parser/mediaType';
 import type { Feat } from './prepare';
 import type { Overview, Pair, PersonOverview } from './types';
 import { countLinks } from './vocabulary';
 
 function emptyPerson(name: string): PersonOverview {
   return {
-    name, messages: 0, textMessages: 0, words: 0, chars: 0, media: 0, deleted: 0, edited: 0, links: 0,
+    name, messages: 0, textMessages: 0, words: 0, chars: 0, media: 0, mediaTypes: {}, deleted: 0, edited: 0, links: 0,
     activeDays: 0, avgWords: 0, avgChars: 0, longestIndex: null, longestChars: 0,
   };
 }
@@ -23,7 +24,11 @@ export function computeOverview(feats: Feat[], names: Pair<string>): { people: P
     days[f.who].add(f.day);
     allDays.add(f.day);
     if (f.m.edited) p.edited++;
-    if (f.m.kind === 'media' || f.m.kind === 'viewOnce') p.media++;
+    if (f.m.kind === 'media' || f.m.kind === 'viewOnce') {
+      p.media++;
+      const t = mediaType(f.m.text);
+      p.mediaTypes[t] = (p.mediaTypes[t] ?? 0) + 1;
+    }
     else if (f.m.kind === 'deleted') p.deleted++;
     else if (f.m.kind === 'text') {
       p.textMessages++;

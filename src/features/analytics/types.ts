@@ -1,4 +1,5 @@
 import type { MessageKind } from '../parser/messageTypes';
+import type { MediaType } from '../parser/mediaType';
 
 /** Index of a participant in the analysed pair. */
 export type Who = 0 | 1;
@@ -16,6 +17,8 @@ export interface PersonOverview {
   words: number;
   chars: number;
   media: number;
+  /** Media by kind, as far as the export says; 'unknown' when it doesn't (Android "Without media"). */
+  mediaTypes: Partial<Record<MediaType, number>>;
   deleted: number;
   edited: number;
   links: number;

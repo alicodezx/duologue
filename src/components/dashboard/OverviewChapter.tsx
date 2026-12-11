@@ -1,12 +1,14 @@
 import type { CSSProperties } from 'react';
 import { Play } from 'lucide-react';
-import { Chapter } from '@/components/shared/Chapter';
+import { Block, Chapter } from '@/components/shared/Chapter';
+import { MirrorRows, type MirrorRow } from '@/components/shared/MirrorRows';
+import { MEDIA_TYPES, type MediaType } from '@/features/parser/mediaType';
 import { Counter } from '@/components/shared/Counter';
 import { MessageQuote } from '@/components/shared/MessageQuote';
 import { Name, short } from '@/components/shared/Person';
 import { positionOf } from '@/features/explore/search';
 import type { MessageKind } from '@/features/parser/messageTypes';
-import { fmtDate, fmtDec, fmtInt, fmtPct, fmtSpan } from '@/utils/format';
+import { fmtDate, fmtDec, fmtInt, fmtPct, fmtSpan, plural } from '@/utils/format';
 import { useDash } from './DashboardContext';
 
 const KIND_LABEL: Partial<Record<MessageKind, string>> = {
@@ -124,6 +126,49 @@ export function OverviewChapter() {
           )}
         </div>
       </div>
+
+      <MediaBreakdown />
     </Chapter>
+  );
+}
+
+/**
+ * Media per person, by type, as far as the export says. Android "Without media" exports write
+ * every attachment as "<Media omitted>", so for those only the totals are shown, with the reason.
+ */
+function MediaBreakdown() {
+  const { a, explore } = useDash();
+  const [p0, p1] = a.people;
+  if (p0.media + p1.media === 0) return null;
+  const n = (w: 0 | 1, t: MediaType) => a.people[w].mediaTypes[t] ?? 0;
+  const known = MEDIA_TYPES.filter(([t]) => n(0, t) + n(1, t) > 0);
+  const unknown = n(0, 'unknown') + n(1, 'unknown');
+  const rows: MirrorRow[] = known.map(([t, label]) => ({ key: t, label, values: [n(0, t), n(1, t)] }));
+  if (unknown && known.length) rows.push({ key: 'unknown', label: 'Type not given', values: [n(0, 'unknown'), n(1, 'unknown')] });
+  if (!known.length) rows.push({ key: 'all', label: 'All media', values: [p0.media, p1.media] });
+  const display = (r: MirrorRow): [string, string] => [fmtInt(r.values[0]), fmtInt(r.values[1])];
+  // Android "Without media" exports label almost nothing; say so up front rather than in passing.
+  const mostlyUnknown = unknown > (p0.media + p1.media) / 2;
+
+  return (
+    <Block
+      className="mt-12"
+      title="Media, by type"
+      note={
+        known.length && !mostlyUnknown
+          ? 'Photos, voice notes and other attachments each person sent, as labelled in the export.'
+          : 'Attachments each person sent.'
+      }
+    >
+      <MirrorRows caption="Media sent, by type" rows={rows.map((r) => ({ ...r, display: display(r), onSelect: () => explore({ kind: 'media', label: 'Media' }) }))} labelWidth="11rem" />
+      {unknown > 0 && (
+        <p className="prose-measure mt-4 text-sm text-ink-2">
+          {mostlyUnknown
+            ? `This export doesn’t say what most attachments were: Android exports made “Without media” write every photo, voice note and sticker as “Media omitted”${known.length ? `, so ${plural(unknown, 'attachment')} have no type` : ''}. `
+            : `${plural(unknown, 'attachment')} ${unknown === 1 ? 'has' : 'have'} no type in the export. `}
+          For a full breakdown, export the chat from an iPhone, or on Android choose “Include media” and open the .txt file from inside the download.
+        </p>
+      )}
+    </Block>
   );
 }

@@ -61,7 +61,19 @@ const stamp = (t: number) => {
   return `${pad(d.getUTCDate())}/${pad(d.getUTCMonth() + 1)}/${d.getUTCFullYear()}, ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
 };
 
+// Attachments use Android "Include media" file names, so the sample shows media by type.
+// The type follows a fixed cycle, so the sample stays the same for every visitor.
+const KINDS = ['IMG', 'PTT', 'IMG', 'STK', 'PTT', 'IMG', 'VID', 'PTT', 'STK', 'IMG'];
+const EXT: Record<string, string> = { IMG: 'jpg', PTT: 'opus', STK: 'webp', VID: 'mp4' };
+
 export function buildSampleChat(): string {
+  let attached = 0;
+  const attachment = (t: number) => {
+    const kind = KINDS[attached % KINDS.length];
+    const d = new Date(t);
+    attached++;
+    return `${kind}-${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}-WA${String(attached).padStart(4, '0')}.${EXT[kind]} (file attached)`;
+  };
   const r = rng(20240514);
   const pick = <T,>(xs: T[]) => xs[Math.floor(r() * xs.length)];
   const lines: string[] = [];
@@ -102,11 +114,11 @@ export function buildSampleChat(): string {
         const x = r();
         let text =
           late && x < 0.3 ? pick(NIGHT)
-          : x < 0.035 ? '<Media omitted>'
+          : x < 0.035 ? attachment(t)
           : who === 0 && x < 0.045 ? pick(LONG)
           : x < 0.06 ? `https://example.com/${pick(['recipe', 'trip', 'song', 'article'])}`
           : pick(LINES[who]);
-        if (text !== '<Media omitted>' && !text.startsWith('http') && r() < (who === 0 ? 0.16 : 0.07)) text += ' ' + pick(EMOJI[who]);
+        if (!text.endsWith('(file attached)') && !text.startsWith('http') && r() < (who === 0 ? 0.16 : 0.07)) text += ' ' + pick(EMOJI[who]);
         if (r() < 0.01) text = 'This message was deleted';
         say(t, who, text);
       }
