@@ -5,7 +5,8 @@ import { AwardsChapter } from '@/components/dashboard/AwardsChapter';
 import { ChapterRail } from '@/components/dashboard/ChapterRail';
 import { CHAPTERS, useChapter, type ChapterId } from '@/components/dashboard/chapters';
 import { DashboardHeader } from '@/components/dashboard/DashboardHeader';
-import { DashboardProvider } from '@/components/dashboard/DashboardContext';
+import { DashboardProvider, useDash } from '@/components/dashboard/DashboardContext';
+import { StoryPlayer } from '@/components/story/StoryPlayer';
 import { EmojiChapter } from '@/components/dashboard/EmojiChapter';
 import { ExploreChapter } from '@/components/dashboard/ExploreChapter';
 import { MethodChapter } from '@/components/dashboard/MethodChapter';
@@ -63,8 +64,14 @@ export function DashboardPage() {
         </main>
       </div>
       <SiteFooter />
+      <StoryMount />
     </DashboardProvider>
   );
+}
+
+function StoryMount() {
+  const { storyOpen, setStoryOpen } = useDash();
+  return storyOpen ? <StoryPlayer onClose={() => setStoryOpen(false)} /> : null;
 }
 
 /** Previous and next chapter, so the story can be read straight through. */

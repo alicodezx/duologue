@@ -19,6 +19,9 @@ interface Ctx {
   explore: (q: ExploreRequest) => void;
   /** Incremented on each request so the explorer can react to repeated identical requests. */
   requestId: number;
+  /** Whether the full-screen story is open. */
+  storyOpen: boolean;
+  setStoryOpen: (open: boolean) => void;
 }
 
 const DashCtx = createContext<Ctx | null>(null);
@@ -26,12 +29,16 @@ const DashCtx = createContext<Ctx | null>(null);
 export function DashboardProvider({ a, messages, children }: { a: Analysis; messages: Message[]; children: ReactNode }) {
   const [request, setRequest] = useState<ExploreRequest | null>(null);
   const [requestId, setRequestId] = useState(0);
+  const [storyOpen, setStoryOpen] = useState(false);
   const explore = useCallback((q: ExploreRequest) => {
     setRequest(q);
     setRequestId((n) => n + 1);
     goChapter('explore');
   }, []);
-  const value = useMemo(() => ({ a, messages, request, explore, requestId }), [a, messages, request, explore, requestId]);
+  const value = useMemo(
+    () => ({ a, messages, request, explore, requestId, storyOpen, setStoryOpen }),
+    [a, messages, request, explore, requestId, storyOpen],
+  );
   return <DashCtx.Provider value={value}>{children}</DashCtx.Provider>;
 }
 

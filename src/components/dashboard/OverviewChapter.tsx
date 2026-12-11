@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { Play } from 'lucide-react';
 import { Chapter } from '@/components/shared/Chapter';
 import { Counter } from '@/components/shared/Counter';
 import { MessageQuote } from '@/components/shared/MessageQuote';
@@ -14,7 +15,7 @@ const KIND_LABEL: Partial<Record<MessageKind, string>> = {
 };
 
 export function OverviewChapter() {
-  const { a, messages, explore } = useDash();
+  const { a, messages, explore, setStoryOpen } = useDash();
   const o = a.overview;
   const [p0, p1] = a.people;
   const msg = (i: number | null) => (i === null ? null : messages[positionOf(messages, i)] ?? null);
@@ -40,6 +41,13 @@ export function OverviewChapter() {
         <span className="num">{fmtDec(o.avgPerCalendarDay)}</span> a day, from {first ? fmtDate(first.ts) : '—'} to{' '}
         {last ? fmtDate(last.ts) : '—'}.
       </p>
+
+      <div className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <button type="button" className="btn btn-primary group" onClick={() => setStoryOpen(true)}>
+          <Play className="size-4 fill-current transition-transform duration-300 group-hover:scale-110" aria-hidden /> Play your story
+        </button>
+        <p className="text-sm text-ink-2">The highlights, one screen at a time, ending with an image you can share.</p>
+      </div>
 
       <div className="mt-10 grid gap-3 md:grid-cols-2">
         {([0, 1] as const).map((w) => {

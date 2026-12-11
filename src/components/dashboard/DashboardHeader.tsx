@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Play } from 'lucide-react';
+import { useDash } from './DashboardContext';
 import { Wordmark } from '@/components/layout/Wordmark';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { Swatch } from '@/components/shared/Person';
@@ -11,6 +12,7 @@ export const GAP_OPTIONS = [1, 3, 6, 12].map((h) => h * HOUR);
 export function DashboardHeader() {
   const { state, actions } = useApp();
   const a = state.analysis!;
+  const { setStoryOpen } = useDash();
   const [confirming, setConfirming] = useState(false);
   const confirmRef = useRef<HTMLButtonElement>(null);
 
@@ -47,6 +49,13 @@ export function DashboardHeader() {
             </select>
           </label>
           {state.recomputing && <Loader2 className="size-4 animate-spin text-ink-2" aria-label="Recalculating" />}
+          <button
+            type="button"
+            className="btn btn-quiet hidden min-h-[40px] px-3 text-sm sm:inline-flex sm:px-4"
+            onClick={() => setStoryOpen(true)}
+          >
+            <Play className="size-3.5 fill-current" aria-hidden /> Story
+          </button>
           <ThemeToggle />
           {confirming ? (
             <div className="flex items-center gap-1" role="group" aria-label="Confirm clearing">
