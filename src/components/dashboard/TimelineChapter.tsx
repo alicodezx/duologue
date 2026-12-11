@@ -5,12 +5,15 @@ import { short } from '@/components/shared/Person';
 import type { TimelineEvent } from '@/features/analytics/types';
 import { periodStats } from '@/features/explore/period';
 import { positionOf } from '@/features/explore/search';
-import { fmtDate, fmtDateLong, fmtDec, fmtInt, fmtMonthKey } from '@/utils/format';
+import { fmtDate, fmtDateLong, fmtDec, fmtInt, fmtMonthKey, plural } from '@/utils/format';
 import { DAY, monthKey } from '@/utils/time';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useDash } from './DashboardContext';
 import { gapLabel } from './RepliesChapter';
 import { Emoji } from '@/components/shared/Emoji';
+
+/** Events that cover a whole month: labelled by month, not by the 1st. */
+const MONTH_EVENTS = new Set<TimelineEvent['type']>(['peakMonth', 'surge', 'slump']);
 
 function describe(e: TimelineEvent): { title: string; when: string; detail: string } {
   switch (e.type) {
@@ -19,19 +22,19 @@ function describe(e: TimelineEvent): { title: string; when: string; detail: stri
     case 'last':
       return { title: 'The latest message', when: fmtDate(e.start), detail: 'Where the export ends.' };
     case 'peakDay':
-      return { title: 'The busiest day', when: fmtDate(e.start), detail: `${fmtInt(e.value)} messages in one day.` };
+      return { title: 'The busiest day', when: fmtDate(e.start), detail: `${plural(e.value, 'message')} in one day.` };
     case 'peakMonth':
-      return { title: 'A peak month', when: fmtMonthKey(monthKey(e.start)), detail: `${fmtInt(e.value)} messages, among the busiest months.` };
+      return { title: 'A peak month', when: fmtMonthKey(monthKey(e.start)), detail: `${plural(e.value, 'message')}, among the busiest months.` };
     case 'longSession':
-      return { title: 'A marathon conversation', when: fmtDate(e.start), detail: `${fmtInt(e.value)} messages without a long break.` };
+      return { title: 'A marathon conversation', when: fmtDate(e.start), detail: `${plural(e.value, 'message')} without a long break.` };
     case 'silence':
-      return { title: 'A long silence', when: `${fmtDate(e.start)} to ${fmtDate(e.end)}`, detail: `${fmtInt(e.value)} days without a message.` };
+      return { title: 'A long silence', when: `${fmtDate(e.start)} to ${fmtDate(e.end)}`, detail: `${plural(e.value, 'day')} without a message.` };
     case 'surge':
       return { title: 'Things pick up', when: fmtMonthKey(monthKey(e.start)), detail: `${fmtDec(e.value)}× the average of the three months before.` };
     case 'slump':
       return { title: 'A quieter month', when: fmtMonthKey(monthKey(e.start)), detail: `${fmtInt(Math.round(e.value * 100))}% of the average of the three months before.` };
     case 'streak':
-      return { title: 'The longest streak', when: `${fmtDate(e.start)} to ${fmtDate(e.end)}`, detail: `${fmtInt(e.value)} days in a row with messages.` };
+      return { title: 'The longest streak', when: `${fmtDate(e.start)} to ${fmtDate(e.end)}`, detail: `${plural(e.value, 'day')} in a row with messages.` };
   }
 }
 
@@ -73,7 +76,9 @@ export function TimelineChapter() {
                 onClick={() => setOpen(isOpen && !wide ? null : k)}
                 className="group grid min-h-[56px] w-full grid-cols-[4.5rem_1.5rem_1fr] items-start gap-x-3 py-3 text-left md:grid-cols-[6.75rem_1.5rem_1fr]"
               >
-                <span className="num pt-0.5 text-right text-xs text-ink-2">{fmtDate(e.start).replace(/ \d{4}$/, '')}</span>
+                <span className="num pt-0.5 text-right text-xs text-ink-2">
+                  {MONTH_EVENTS.has(e.type) ? fmtMonthKey(monthKey(e.start), true).replace(/ \d+$/, '') : fmtDate(e.start).replace(/ \d{4}$/, '')}
+                </span>
                 <span aria-hidden className="relative flex justify-center pt-1">
                   <span
                     className={`size-3 rounded-full border-2 transition-colors ${

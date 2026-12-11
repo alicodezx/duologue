@@ -129,11 +129,16 @@ function Small({ title, lists, onPick }: { title: string; lists: [Ranked, Ranked
             {lists[w].length ? (
               <ul className="mt-1">
                 {lists[w].slice(0, 4).map(([x, n]) => (
-                  <li key={x} className="flex justify-between gap-3 text-sm">
-                    <button type="button" className="link min-h-[30px] text-left" onClick={() => onPick(x)}>
-                      {x}
+                  <li key={x}>
+                    <button
+                      type="button"
+                      className="group -mx-2 flex min-h-[36px] w-[calc(100%+1rem)] items-center justify-between gap-3 rounded-[10px] px-2 text-left text-sm hover:bg-paper-2"
+                      onClick={() => onPick(x)}
+                      aria-label={`${x}, ${fmtInt(n)}. Find messages.`}
+                    >
+                      <span className="underline decoration-rule-strong underline-offset-4 group-hover:decoration-ink">{x}</span>
+                      <span className="num text-ink-2">{fmtInt(n)}</span>
                     </button>
-                    <span className="num text-ink-2">{fmtInt(n)}</span>
                   </li>
                 ))}
               </ul>

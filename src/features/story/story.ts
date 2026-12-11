@@ -1,7 +1,7 @@
 import { decide, MIN_REPLIES } from '@/features/analytics/awards';
 import { personaFor } from '@/features/analytics/persona';
 import type { Analysis, Pair, Who } from '@/features/analytics/types';
-import { fmtDate, fmtDuration, fmtHour, fmtInt, fmtPct, fmtSpan, WEEKDAYS } from '@/utils/format';
+import { fmtDate, fmtDuration, fmtHour, fmtInt, fmtPct, fmtSpan, WEEKDAYS, plural } from '@/utils/format';
 import { DAY } from '@/utils/time';
 
 /** Background of a story screen. 'one' and 'two' are the person colours. */
@@ -85,7 +85,7 @@ export function buildStory(a: Analysis, senderOf: (index: number) => string | nu
       tone: 'two',
       lead: 'Your busiest day',
       big: fmtDate(top.day * DAY),
-      after: `${fmtInt(top.total)} messages in one day. It was a ${WEEKDAYS[(new Date(top.day * DAY).getUTCDay() + 6) % 7]}.`,
+      after: `${plural(top.total, 'message')} in one day. It was a ${WEEKDAYS[(new Date(top.day * DAY).getUTCDay() + 6) % 7]}.`,
     });
   }
 
@@ -124,7 +124,7 @@ export function buildStory(a: Analysis, senderOf: (index: number) => string | nu
       tone: 'paper',
       lead: 'Who starts the conversation',
       duel: { values: [fmtInt(s.initiated[0]), fmtInt(s.initiated[1])], captions: [n[0], n[1]] },
-      after: `${fmtInt(s.count)} conversations, each after at least ${fmtDuration(a.options.sessionGapMs)} of quiet. ${
+      after: `${plural(s.count, 'conversation')}, each after at least ${fmtDuration(a.options.sessionGapMs)} of quiet. ${
         starter === null ? 'You take turns almost evenly.' : `${n[starter]} starts more of them.`
       }`,
     });
@@ -136,14 +136,14 @@ export function buildStory(a: Analysis, senderOf: (index: number) => string | nu
       id: 'streak',
       tone: 'two',
       lead: 'Your longest streak',
-      big: `${fmtInt(streak.length)} days`,
+      big: `${plural(streak.length, 'day')}`,
       after: `in a row with at least one message, from ${fmtDate(streak.startDay * DAY)} to ${fmtDate(streak.endDay * DAY)}.`,
     });
   }
 
   const emoji = a.emoji.top[0];
   if (emoji && emoji[1] >= 3) {
-    slides.push({ id: 'emoji', tone: 'ink', lead: 'Your most used emoji', big: emoji[0], after: `Sent ${fmtInt(emoji[1])} times between you.` });
+    slides.push({ id: 'emoji', tone: 'ink', lead: 'Your most used emoji', big: emoji[0], after: `Sent ${plural(emoji[1], 'time')} between you.` });
   }
 
   const quiet = r.silences[0];
@@ -154,7 +154,7 @@ export function buildStory(a: Analysis, senderOf: (index: number) => string | nu
       id: 'silence',
       tone: 'one',
       lead: 'Your longest silence',
-      big: `${fmtInt(Math.floor((quiet.to - quiet.from) / DAY))} days`,
+      big: `${plural(Math.floor((quiet.to - quiet.from) / DAY), 'day')}`,
       after:
         who === -1
           ? `It ended on ${fmtDate(quiet.to)}.`

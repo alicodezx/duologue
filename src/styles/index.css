@@ -15,8 +15,8 @@
   --color-paper-2: #e8e9ed;
   --color-raised: #ffffff;
   --color-ink: #16161d;
-  --color-ink-2: #5d5e6b;
-  --color-ink-3: #8a8b97;
+  --color-ink-2: #4e4f5b;
+  --color-ink-3: #676872;
   --color-rule: #e1e2e7;
   --color-rule-strong: #c9cad2;
   --color-one: #f04a1a;
@@ -53,8 +53,8 @@
   --color-paper-2: #1f2128;
   --color-raised: #1a1c21;
   --color-ink: #f2f2f5;
-  --color-ink-2: #a3a5b1;
-  --color-ink-3: #6e7080;
+  --color-ink-2: #b0b2bd;
+  --color-ink-3: #888a98;
   --color-rule: #2a2d35;
   --color-rule-strong: #3a3d47;
   --color-one: #ff6a3d;
@@ -450,5 +450,18 @@ img.emoji {
     animation-delay: 0ms !important;
     transition-duration: 1ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Printing: show everything, including blocks that only fade in when scrolled to. */
+@media print {
+  [data-reveal] {
+    opacity: 1 !important;
+    animation: none !important;
+  }
+  header.sticky,
+  nav[aria-label='Chapters'],
+  nav[aria-label='More chapters'] {
+    display: none !important;
   }
 }

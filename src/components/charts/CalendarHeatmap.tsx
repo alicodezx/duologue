@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { DayCount, Pair } from '@/features/analytics/types';
-import { fmtDateLong, fmtInt } from '@/utils/format';
+import { fmtDateLong, fmtInt, plural } from '@/utils/format';
 import { DAY } from '@/utils/time';
 import { EChart } from './EChart';
 import { baseText, CHART_PANEL, palette, ramp, tipHead, tipRow, tooltip } from './chartTheme';
@@ -44,7 +44,7 @@ export function CalendarHeatmap({ daily, names, onDay }: Props) {
           ))}
         </div>
         <p className="num text-sm text-ink-2">
-          {fmtInt(total)} messages on {fmtInt(activeDays)} days in {year}
+          {plural(total, 'message')} on {plural(activeDays, 'day')} in {year}
         </p>
       </div>
       <div className={`${CHART_PANEL} overflow-x-auto`}>

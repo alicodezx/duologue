@@ -5,7 +5,7 @@ import { DayHourHeatmap } from '@/components/charts/DayHourHeatmap';
 import { Block, Chapter } from '@/components/shared/Chapter';
 import { MirrorRows } from '@/components/shared/MirrorRows';
 import { Name } from '@/components/shared/Person';
-import { fmtDate, fmtDateLong, fmtDuration, fmtHour, fmtInt, fmtMonthKey, fmtSpan, WEEKDAYS } from '@/utils/format';
+import { fmtDate, fmtDateLong, fmtDuration, fmtHour, fmtInt, fmtMonthKey, fmtSpan, WEEKDAYS, plural } from '@/utils/format';
 import { DAY } from '@/utils/time';
 import { useDash } from './DashboardContext';
 
@@ -122,12 +122,12 @@ export function RhythmChapter() {
         {streak && (
           <Fact
             label="Longest daily streak"
-            value={`${fmtInt(streak.length)} days`}
+            value={`${plural(streak.length, 'day')}`}
             note={`${fmtDate(streak.startDay * DAY)} to ${fmtDate(streak.endDay * DAY)}`}
           />
         )}
         {facts.yearTop && (
-          <Fact label="Biggest year" value={facts.yearTop.key} note={`${fmtInt(facts.yearTop.counts[0] + facts.yearTop.counts[1])} messages`} />
+          <Fact label="Biggest year" value={facts.yearTop.key} note={`${plural(facts.yearTop.counts[0] + facts.yearTop.counts[1], 'message')}`} />
         )}
         <Fact
           label="Active days"

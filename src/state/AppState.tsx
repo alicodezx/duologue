@@ -151,10 +151,15 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   }, [state.persisted, state.analysis, state.fileName, state.sessionGapMs]);
 
   const begin = useCallback(
-    (content: string, fileName: string, order?: DateOrder, pair?: Pair<string> | null) => {
+    (content: string, fileName: string, order?: DateOrder, pair?: Pair<string> | null, gapMs = stateRef.current.sessionGapMs) => {
       text.current = content;
       dateOrder.current = order;
+      // A fresh worker for every file: replies from a file that was still being read can never
+      // arrive late and show under the new file's name.
+      worker.current?.terminate();
+      worker.current = null;
       dispatch({ type: 'start', fileName });
+      send({ type: 'regap', sessionGapMs: gapMs });
       send({ type: 'load', text: content, dateOrder: order });
       if (pair) send({ type: 'choose', names: pair });
     },
@@ -191,8 +196,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         const s = stateRef.current.saved;
         if (!s) return;
         dispatch({ type: 'regap', ms: s.sessionGapMs });
-        send({ type: 'regap', sessionGapMs: s.sessionGapMs });
-        begin(s.text, s.fileName, s.dateOrder, s.names);
+        begin(s.text, s.fileName, s.dateOrder, s.names, s.sessionGapMs);
       },
       chooseDateOrder(order) {
         begin(text.current, stateRef.current.fileName ?? 'chat.txt', order);

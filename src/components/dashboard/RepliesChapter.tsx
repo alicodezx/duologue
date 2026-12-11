@@ -97,11 +97,11 @@ export function RepliesChapter() {
             <th scope="row" className="py-2.5 text-left font-normal text-ink-2">Fastest and slowest</th>
             {([0, 1] as const).map((w) => (
               <td key={w} className="py-2.5 text-right">
-                <button type="button" className="link" onClick={() => openReply(R.people[w].fastest)}>
+                <button type="button" className="link inline-flex min-h-[32px] min-w-[24px] items-center justify-end" onClick={() => openReply(R.people[w].fastest)}>
                   {R.people[w].fastest ? fmtDuration(R.people[w].fastest!.ms) : '—'}
                 </button>
                 <span className="mx-1 text-ink-3">/</span>
-                <button type="button" className="link" onClick={() => openReply(R.people[w].slowest)}>
+                <button type="button" className="link inline-flex min-h-[32px] min-w-[24px] items-center justify-end" onClick={() => openReply(R.people[w].slowest)}>
                   {R.people[w].slowest ? fmtDuration(R.people[w].slowest!.ms) : '—'}
                 </button>
               </td>

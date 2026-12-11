@@ -1,4 +1,4 @@
-import { fmtDec, fmtDuration, fmtPct } from '@/utils/format';
+import { fmtDec, fmtDuration, fmtPct, plural } from '@/utils/format';
 import type { Analysis, AwardId, Pair, Who } from './types';
 
 export interface PersonaLine {
@@ -78,7 +78,7 @@ export function personaFor(a: Analysis, w: Who): Persona {
     { id: 'caps', title: 'The Capital Letter', values: award('capsLock'), floor: 0.02,
       text: `Writes ${fmtPct(award('capsLock')[0])} of their messages IN CAPITALS.` },
     { id: 'sweet', title: 'The Sweet-Talker', values: pair([a.voices.people[0].affection, a.voices.people[1].affection]), floor: 5,
-      text: v.affectionForms[0] ? `Has said “${v.affectionForms[0][0]}” ${v.affectionForms[0][1]} times.` : '' },
+      text: v.affectionForms[0] ? `Has said “${v.affectionForms[0][0]}” ${plural(v.affectionForms[0][1], 'time')}.` : '' },
   ];
 
   const scored = traits

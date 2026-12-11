@@ -1,5 +1,5 @@
 import type { AwardId } from '@/features/analytics/types';
-import { fmtDec, fmtDuration, fmtInt, fmtPct } from '@/utils/format';
+import { fmtDec, fmtDuration, fmtInt, fmtPct, plural } from '@/utils/format';
 
 export interface AwardCopy {
   title: string;
@@ -14,7 +14,7 @@ const pct = (v: number) => fmtPct(v);
 
 export const AWARD_COPY: Record<AwardId, AwardCopy> = {
   chatterbox: { title: 'The Chatterbox', for: 'sends more messages', formula: () => 'Total messages sent.', format: fmtInt },
-  essayist: { title: 'The Essay Writer', for: 'writes longer messages', formula: () => 'Average words per text message.', format: (v) => `${fmtDec(v)} words` },
+  essayist: { title: 'The Essay Writer', for: 'writes longer messages', formula: () => 'Average words per text message.', format: (v) => `${fmtDec(v)} ${v === 1 ? 'word' : 'words'}` },
   speedster: {
     title: 'The Speedster', for: 'replies faster',
     formula: (gap) => `Median reply time inside a conversation (gaps under ${gap}). Lower wins. Needs at least 5 replies each.`,
@@ -41,7 +41,7 @@ export const AWARD_COPY: Record<AwardId, AwardCopy> = {
     title: 'The Laugh Track', for: 'laughs in writing most',
     formula: () => 'Share of text messages containing haha, hehe, lol, lmao, rofl, xd or similar.', format: pct,
   },
-  novelist: { title: 'The Novelist', for: 'wrote the single longest message', formula: () => 'Characters in their longest message.', format: (v) => `${fmtInt(v)} chars` },
+  novelist: { title: 'The Novelist', for: 'wrote the single longest message', formula: () => 'Characters in their longest message.', format: (v) => `${plural(v, 'char')}` },
   linkSharer: { title: 'The Curator', for: 'shares more links', formula: () => 'Web links sent (http, https or www addresses).', format: fmtInt },
   editor: { title: 'The Editor', for: 'edits more after sending', formula: () => 'Messages marked “edited” in the export.', format: fmtInt },
   capsLock: {

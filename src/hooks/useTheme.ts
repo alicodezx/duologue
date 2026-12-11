@@ -16,7 +16,7 @@ export function useTheme(): [Theme, () => void] {
     const next: Theme = current() === 'dark' ? 'light' : 'dark';
     if (next === 'dark') document.documentElement.dataset.theme = 'dark';
     else delete document.documentElement.dataset.theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'dark' ? '#16181c' : '#f1f2ee');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'dark' ? '#111216' : '#f3f4f6');
     try {
       localStorage.setItem('duologue-theme', next);
     } catch {

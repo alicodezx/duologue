@@ -3,7 +3,7 @@ import { Block, Chapter, Method } from '@/components/shared/Chapter';
 import { Name, short } from '@/components/shared/Person';
 import { SplitBar } from '@/components/shared/SplitBar';
 import type { Who } from '@/features/analytics/types';
-import { fmtDec, fmtInt, fmtPct } from '@/utils/format';
+import { fmtDec, fmtInt, fmtPct, plural } from '@/utils/format';
 import { useDash } from './DashboardContext';
 import { Emoji } from '@/components/shared/Emoji';
 
@@ -41,7 +41,7 @@ export function EmojiChapter() {
     >
       <div className="grid items-end gap-10 md:grid-cols-[auto_1fr]">
         {top && (
-          <button type="button" onClick={() => pick(top[0])} className="group text-left" aria-label={`${top[0]}, used ${top[1]} times. Find messages.`}>
+          <button type="button" onClick={() => pick(top[0])} className="group text-left" aria-label={`${top[0]}, used ${plural(top[1], 'time')}. Find messages.`}>
             <span className="block text-[clamp(5.5rem,14vw,9.5rem)] leading-none transition-transform group-hover:-rotate-6"><Emoji e={top[0]} /></span>
             <span className="num mt-3 block text-sm text-ink-2">
               The favourite, used <strong className="text-ink">{fmtInt(top[1])}</strong> times
@@ -51,7 +51,7 @@ export function EmojiChapter() {
         <ol className="flex flex-wrap gap-x-5 gap-y-4 pb-2">
           {E.top.slice(1, 12).map(([e, n], i) => (
             <li key={e}>
-              <button type="button" onClick={() => pick(e)} className="flex min-h-[44px] items-baseline gap-1.5 hover:opacity-80" aria-label={`${e}, ${n} times`}>
+              <button type="button" onClick={() => pick(e)} className="flex min-h-[44px] items-baseline gap-1.5 hover:opacity-80" aria-label={`${e}, ${plural(n, 'time')}`}>
                 <span className="num text-xs text-ink-3">{i + 2}</span>
                 <span className="text-[2rem] leading-none"><Emoji e={e} /></span>
                 <span className="num text-sm text-ink-2">{fmtInt(n)}</span>
@@ -90,7 +90,7 @@ export function EmojiChapter() {
                 <ol className="space-y-1.5">
                   {list.map(([e, n]) => (
                     <li key={e}>
-                      <button type="button" onClick={() => pick(e)} className="grid min-h-[36px] w-full grid-cols-[2.25rem_1fr_3.5rem] items-center gap-3 text-left" aria-label={`${e}, ${n} times`}>
+                      <button type="button" onClick={() => pick(e)} className="grid min-h-[36px] w-full grid-cols-[2.25rem_1fr_3.5rem] items-center gap-3 text-left" aria-label={`${e}, ${plural(n, 'time')}`}>
                         <span className="text-2xl leading-none"><Emoji e={e} /></span>
                         <span className="h-2 rounded-full bg-paper-2">
                           <span className={`bar-grow block h-full rounded-full ${w ? 'bg-two' : 'bg-one'}`} style={{ width: `${(n / max) * 100}%` }} />
@@ -114,7 +114,7 @@ export function EmojiChapter() {
             {E.combos.slice(0, 9).map(([[x, y], n]) => (
               <li key={x + y} className="flex items-center justify-between border-b hairline py-2">
                 <span className="text-2xl"><Emoji e={x} /><Emoji e={y} /></span>
-                <span className="num text-sm text-ink-2">{fmtInt(n)} times</span>
+                <span className="num text-sm text-ink-2">{plural(n, 'time')}</span>
               </li>
             ))}
           </ul>
@@ -142,7 +142,7 @@ function Callout({ label, item, onPick }: { label: string; item: [string, number
       {item ? (
         <button type="button" onClick={() => onPick(item[0])} className="mt-2 block text-left">
           <span className="block text-5xl leading-none"><Emoji e={item[0]} /></span>
-          <span className="num mt-2 block text-sm">{fmtInt(item[1])} times</span>
+          <span className="num mt-2 block text-sm">{plural(item[1], 'time')}</span>
         </button>
       ) : (
         <p className="mt-2 text-sm text-ink-3">None used</p>

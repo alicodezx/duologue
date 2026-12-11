@@ -1,6 +1,6 @@
 import { Chapter } from '@/components/shared/Chapter';
 import { short } from '@/components/shared/Person';
-import { fmtDate, fmtDateLong, fmtDuration, fmtHour, fmtInt, fmtMonthKey } from '@/utils/format';
+import { fmtDate, fmtDateLong, fmtDuration, fmtHour, fmtInt, fmtMonthKey, plural } from '@/utils/format';
 import { DAY } from '@/utils/time';
 import { AWARD_COPY } from './awardCopy';
 import { useDash } from './DashboardContext';
@@ -25,13 +25,13 @@ export function AwardsChapter() {
   const facts = [
     longest && {
       title: 'The marathon',
-      value: `${fmtInt(longest.messages)} messages`,
+      value: `${plural(longest.messages, 'message')}`,
       note: `Your longest conversation without a ${gap} break, on ${fmtDate(longest.start)}, lasting ${fmtDuration(longest.end - longest.start)}.`,
       open: () => openRange(longest.start, longest.end, 'The longest conversation'),
     },
     day && {
       title: 'The big day',
-      value: `${fmtInt(day.total)} messages`,
+      value: `${plural(day.total, 'message')}`,
       note: `${fmtDateLong(day.day * DAY)} is the busiest day on record.`,
       open: () => openRange(day.day * DAY, day.day * DAY + DAY - 1, `Messages on ${fmtDateLong(day.day * DAY)}`),
     },
@@ -43,14 +43,14 @@ export function AwardsChapter() {
     },
     streak && streak.length > 1 && {
       title: 'The streak',
-      value: `${fmtInt(streak.length)} days running`,
+      value: `${plural(streak.length, 'day')} running`,
       note: `Not a single day off from ${fmtDate(streak.startDay * DAY)} to ${fmtDate(streak.endDay * DAY)}.`,
       open: null,
     },
     month && {
       title: 'Peak month',
       value: fmtMonthKey(month.key),
-      note: `${fmtInt(month.counts[0] + month.counts[1])} messages, the most of any month.`,
+      note: `${plural(month.counts[0] + month.counts[1], 'message')}, the most of any month.`,
       open: () => {
         const [y, m] = month.key.split('-').map(Number);
         openRange(Date.UTC(y, m - 1, 1), Date.UTC(y, m, 1) - 1, `Messages in ${fmtMonthKey(month.key)}`);

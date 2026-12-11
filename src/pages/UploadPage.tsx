@@ -13,7 +13,7 @@ import { fmtDate } from '@/utils/format';
 const ERROR_TITLE: Record<string, string> = {
   'not-whatsapp': 'This doesn’t look like a WhatsApp export',
   empty: 'This file is empty',
-  'no-messages': 'There are no messages to compare',
+  'no-messages': 'Not enough to compare',
   type: 'That isn’t a text file',
   size: 'That file is too large',
   read: 'The file couldn’t be read',

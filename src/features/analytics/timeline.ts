@@ -65,5 +65,8 @@ export function computeTimeline(feats: Feat[], rhythm: Rhythm, sessions: Session
     events.push({ type: 'streak', start: streak.startDay * DAY, end: streak.endDay * DAY + DAY - 1, value: streak.length });
   }
 
-  return events.sort((a, b) => a.start - b.start || (a.type === 'first' ? -1 : 1));
+  // The first message always opens the story and the latest closes it. Month-long events start on the
+  // 1st, which can be before the first message, so they are placed from the first message onwards.
+  const at = (e: TimelineEvent) => (e.type === 'first' ? -Infinity : e.type === 'last' ? Infinity : Math.max(e.start, first.m.ts));
+  return events.sort((a, b) => at(a) - at(b) || a.start - b.start || a.type.localeCompare(b.type));
 }

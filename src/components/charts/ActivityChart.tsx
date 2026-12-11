@@ -53,7 +53,7 @@ export function ActivityChart({ months, names, shifts, onMonth }: Props) {
               splitLine: { show: false },
               axisLabel: { ...baseText(p), formatter: (k: string) => fmtMonthKey(k, true), hideOverlap: true },
             },
-            yAxis: { type: 'value', ...axis(p), axisLine: { show: false }, axisLabel: { ...baseText(p), formatter: (v: number) => fmtInt(v) } },
+            yAxis: { type: 'value', minInterval: 1, ...axis(p), axisLine: { show: false }, axisLabel: { ...baseText(p), formatter: (v: number) => fmtInt(v) } },
             dataZoom: many
               ? [
                   { type: 'inside', start: 0, end: 100 },
@@ -70,7 +70,7 @@ export function ActivityChart({ months, names, shifts, onMonth }: Props) {
               : [],
             series: [
               {
-                name: names[0], data: months.map((m) => m.counts[0]), ...lineSeries(p, p.a, false),
+                name: names[0], data: months.map((m) => m.counts[0]), ...lineSeries(p, p.a, false), showSymbol: keys.length < 3,
                 markLine: {
                   silent: true,
                   symbol: 'none',
@@ -80,7 +80,7 @@ export function ActivityChart({ months, names, shifts, onMonth }: Props) {
                 },
               },
               {
-                name: names[1], data: months.map((m) => m.counts[1]), ...lineSeries(p, p.b, true),
+                name: names[1], data: months.map((m) => m.counts[1]), ...lineSeries(p, p.b, true), showSymbol: keys.length < 3,
               },
             ],
           };

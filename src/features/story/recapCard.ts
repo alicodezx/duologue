@@ -1,5 +1,5 @@
 import { emojiSrc } from '@/features/emoji/fluent';
-import { fmtInt } from '@/utils/format';
+import { fmtInt, plural } from '@/utils/format';
 import type { Recap } from './story';
 
 /** 4:5 portrait, the size most apps show uncropped. */
@@ -137,9 +137,9 @@ export function drawRecap(canvas: HTMLCanvasElement, r: Recap, showNames: boolea
 
   // Four tiles; a missing figure is replaced, never made up.
   const tiles: [string, string, string][] = [[`Messages in total`, fmtInt(r.total), `about ${fmtInt(r.perDay)} on days you talked`]];
-  if (r.busiest) tiles.push(['Busiest day', r.busiest.date, `${fmtInt(r.busiest.count)} messages`]);
-  if (r.streak) tiles.push(['Longest streak', `${fmtInt(r.streak)} days`, 'in a row']);
-  if (r.emoji) tiles.push(['Top emoji', r.emoji[0], `sent ${fmtInt(r.emoji[1])} times`]);
+  if (r.busiest) tiles.push(['Busiest day', r.busiest.date, `${plural(r.busiest.count, 'message')}`]);
+  if (r.streak) tiles.push(['Longest streak', `${plural(r.streak, 'day')}`, 'in a row']);
+  if (r.emoji) tiles.push(['Top emoji', r.emoji[0], `sent ${plural(r.emoji[1], 'time')}`]);
   if (tiles.length < 4) tiles.push(['Conversations', fmtInt(r.conversations), 'started after a quiet gap']);
   const tw = (inner - gap) / 2;
   const th = 210;
