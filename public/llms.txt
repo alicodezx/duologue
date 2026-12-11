@@ -1,0 +1,26 @@
+# Duologue
+
+> Duologue is a free WhatsApp chat analyzer for conversations between two people. It runs entirely in the web browser: the exported chat is never uploaded, and no account is needed.
+
+Open a WhatsApp chat export (a .txt file) at https://duologue-app.vercel.app/ to see:
+
+- Messages, words and media sent by each person, including media by type when the export labels it (photos, voice notes, videos, stickers)
+- Typical reply times, and who starts and ends conversations
+- Activity by hour, weekday, month and year; streaks and long silences
+- Most used words, phrases and emoji for each person
+- Sixteen awards decided by stated rules, and a timeline of notable moments
+- Full-text search of every message, with filters by person, type and date
+- Story mode: a full-screen recap ending in a shareable image, or a link that carries only the card's numbers
+
+Works with iPhone and Android exports, 12- and 24-hour time, and group chats (pick two people to compare). A made-up sample chat can be explored without uploading anything.
+
+## Privacy
+
+- Parsing and analysis happen in the visitor's browser tab. Messages are never sent to a server, an AI service or a third party.
+- Saving a chat on the device is opt-in and can be deleted at any time.
+- The site counts anonymous page visits (Vercel Web Analytics, no cookies). It never records anything about a chat.
+
+## Links
+
+- [Duologue](https://duologue-app.vercel.app/): the analyzer, with a guide to exporting a WhatsApp chat and answers to common questions
+- [Author on GitHub](https://github.com/alicodezx)

@@ -7,6 +7,7 @@ import { ExportGuide } from '@/components/upload/ExportGuide';
 import { MessagesSquare } from 'lucide-react';
 import { useApp } from '@/state/AppState';
 import { SavedChats } from '@/components/upload/SavedChats';
+import { FAQ } from '@/features/seo/faq';
 import { RiseText } from '@/components/shared/RiseText';
 import { EmojiText } from '@/components/shared/Emoji';
 
@@ -29,6 +30,7 @@ export function LandingPage() {
         <Wordmark />
         <nav aria-label="Page" className="flex items-center gap-1 sm:gap-4">
           <a href="#how" className="hidden min-h-[44px] items-center px-2 text-sm text-ink-2 hover:text-ink sm:flex">How it works</a>
+          <a href="#faq" className="hidden min-h-[44px] items-center px-2 text-sm text-ink-2 hover:text-ink sm:flex">Questions</a>
           <a href="#privacy" className="hidden min-h-[44px] items-center px-2 text-sm text-ink-2 hover:text-ink sm:flex">Privacy</a>
           <ThemeToggle />
           <button type="button" onClick={start} className="btn btn-primary hidden text-sm sm:inline-flex">Open a chat</button>
@@ -38,14 +40,14 @@ export function LandingPage() {
       <main id="main">
         <section className="wrap grid grid-cols-[minmax(0,1fr)] items-center gap-12 pt-8 pb-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:pt-14 lg:pb-20">
           <div>
-            <h1 aria-label="Every chat between two people has a shape." className="max-w-[15ch] text-[clamp(2.5rem,5.6vw,4.4rem)] leading-[1] tracking-[-0.03em]">
+            <h1 aria-label="Every WhatsApp chat between two people has a shape." className="max-w-[15ch] text-[clamp(2.5rem,5.6vw,4.4rem)] leading-[1] tracking-[-0.03em]">
               <span aria-hidden>
-                <RiseText text="Every chat between two people has a shape." step={60} />
+                <RiseText text="Every WhatsApp chat between two people has a shape." step={60} />
               </span>
             </h1>
             <p className="anim-rise prose-measure mt-7 text-[clamp(1.05rem,1.6vw,1.2rem)] text-ink-2" style={{ '--d': '420ms' } as CSSProperties}>
-              Duologue reads a WhatsApp export of one conversation and shows how it moves: who writes more, who answers faster, when you
-              talk, and the words and emoji you keep coming back to.
+              Duologue is a free WhatsApp chat analyzer. Open the export of one conversation and see how it moves: who writes more, who
+              answers faster, when you talk, and the words and emoji you keep coming back to.
             </p>
             <div className="anim-rise mt-9 flex flex-wrap items-center gap-4" style={{ '--d': '560ms' } as CSSProperties}>
               <button type="button" onClick={start} className="btn btn-primary min-h-[52px] px-6 text-base">
@@ -110,6 +112,39 @@ export function LandingPage() {
             </div>
             <div className="panel p-6 sm:p-8 lg:self-start">
               <ExportGuide />
+            </div>
+          </div>
+        </section>
+
+        <section id="faq" aria-labelledby="faq-title" className="scroll-mt-6">
+          <div className="wrap pt-14 lg:pt-20">
+            <h2 id="faq-title" className="max-w-[18ch] text-[clamp(2rem,4vw,3rem)] leading-[1.05]">
+              Questions about analysing a WhatsApp chat
+            </h2>
+            <div className="mt-10 grid gap-x-14 gap-y-10 md:grid-cols-2">
+              {FAQ.map((f) => (
+                <article key={f.q} className={f.steps ? 'md:col-span-2' : ''}>
+                  <h3 className="font-sans text-[1.15rem] leading-snug font-semibold tracking-[-0.01em]">{f.q}</h3>
+                  <p className="prose-measure mt-2 text-ink-2">{f.a}</p>
+                  {f.steps && (
+                    <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                      {f.steps.map((s) => (
+                        <div key={s.label} className="panel p-5">
+                          <h4 className="font-sans text-sm font-semibold">{s.label}</h4>
+                          <ol className="mt-3 space-y-2 text-[0.95rem]">
+                            {s.items.map((it, i) => (
+                              <li key={it} className="grid grid-cols-[1.5rem_1fr] gap-1">
+                                <span className="num text-ink-3">{i + 1}</span>
+                                <span>{it}</span>
+                              </li>
+                            ))}
+                          </ol>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </article>
+              ))}
             </div>
           </div>
         </section>

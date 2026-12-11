@@ -14,7 +14,7 @@ function Screens() {
   const saved = useIsSaved();
   const { phase } = state;
   // A shared recap link (#card=…) shows that card, whatever else is open.
-  const [cardHash, setCardHash] = useState(() => (location.hash.startsWith(CARD_PREFIX) ? location.hash : null));
+  const [cardHash, setCardHash] = useState(() => (typeof location !== 'undefined' && location.hash.startsWith(CARD_PREFIX) ? location.hash : null));
   useEffect(() => {
     const on = () => setCardHash(location.hash.startsWith(CARD_PREFIX) ? location.hash : null);
     window.addEventListener('hashchange', on);

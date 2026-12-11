@@ -1,0 +1,6 @@
+# Everyone, including search and AI crawlers, may read the public pages.
+# Chat analysis happens in the visitor's browser; no chat data is ever served from this site.
+User-agent: *
+Allow: /
+
+Sitemap: https://duologue-app.vercel.app/sitemap.xml

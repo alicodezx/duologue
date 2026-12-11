@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const STEPS = {
   android: [
@@ -18,9 +18,12 @@ const STEPS = {
 type Platform = keyof typeof STEPS;
 
 export function ExportGuide({ compact = false }: { compact?: boolean }) {
-  const [platform, setPlatform] = useState<Platform>(() =>
-    typeof navigator !== 'undefined' && /iPhone|iPad|Macintosh/.test(navigator.userAgent) ? 'iphone' : 'android',
-  );
+  // Starts on Android, as the pre-rendered page does, then switches for Apple devices after the
+  // page takes over: deciding during render would make the server and browser markup differ.
+  const [platform, setPlatform] = useState<Platform>('android');
+  useEffect(() => {
+    if (/iPhone|iPad|Macintosh/.test(navigator.userAgent)) setPlatform('iphone');
+  }, []);
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">

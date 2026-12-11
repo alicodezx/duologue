@@ -1,0 +1,14 @@
+{
+  "name": "Duologue: WhatsApp Chat Analyzer",
+  "short_name": "Duologue",
+  "description": "A free, private analysis of one WhatsApp conversation. Runs in your browser.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f3f4f6",
+  "theme_color": "#f3f4f6",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

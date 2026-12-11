@@ -9,3 +9,4 @@ WhatsApp Chat with *.txt
 
 .vercel
 .env*
+dist-ssr/
