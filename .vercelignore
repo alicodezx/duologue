@@ -1,9 +1,9 @@
 # Never upload private chat exports or local build output to Vercel.
 WhatsApp Chat with *.txt
-# …except the public files crawlers read.
+*.txt
+# …except the public files crawlers read (last matching rule wins, so these come after *.txt).
 !public/robots.txt
 !public/llms.txt
-*.txt
 node_modules
 dist
 .superpowers
