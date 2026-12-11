@@ -14,8 +14,8 @@ interface Props {
 export function Chapter({ id, index, title, lede, children }: Props) {
   const body = useReveal<HTMLDivElement>();
   return (
-    <section id={id} data-chapter={index} aria-labelledby={`${id}-title`} className="scroll-mt-32 pt-12 pb-16 md:pt-16">
-      <header className="mb-10 md:mb-12">
+    <section id={id} data-chapter={index} aria-labelledby={`${id}-title`} className="scroll-mt-32 pt-8 pb-12 md:pt-10">
+      <header className="mb-8 md:mb-10">
         <h2 id={`${id}-title`} tabIndex={-1} className="text-[clamp(2.1rem,5.4vw,4rem)] outline-none" aria-label={title}>
           <span aria-hidden>
             <RiseText text={title} />

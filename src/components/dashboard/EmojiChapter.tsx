@@ -61,7 +61,7 @@ export function EmojiChapter() {
         </ol>
       </div>
 
-      <div className="mt-14 grid gap-3 md:grid-cols-2">
+      <div className="mt-10 grid gap-3 md:grid-cols-2">
         <Block title="Who uses more" className="panel p-6">
           <div className="num mb-2 flex justify-between text-sm">
             <span><Name who={0}>{short(names[0])}</Name> {fmtInt(totals[0])}</span>
@@ -80,7 +80,7 @@ export function EmojiChapter() {
         </div>
       </div>
 
-      <div className="mt-14 grid gap-12 md:grid-cols-2">
+      <div className="mt-10 grid gap-12 md:grid-cols-2">
         {([0, 1] as const).map((w) => {
           const list = E.people[w].top.slice(0, 10);
           const max = list[0]?.[1] ?? 1;
@@ -109,7 +109,7 @@ export function EmojiChapter() {
       </div>
 
       {E.combos.length > 0 && (
-        <Block className="mt-14" title="Emoji that travel together" note="Pairs of different emoji that appear in the same message.">
+        <Block className="mt-10" title="Emoji that travel together" note="Pairs of different emoji that appear in the same message.">
           <ul className="grid gap-x-8 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
             {E.combos.slice(0, 9).map(([[x, y], n]) => (
               <li key={x + y} className="flex items-center justify-between border-b hairline py-2">
@@ -122,7 +122,7 @@ export function EmojiChapter() {
       )}
 
       {a.rhythm.monthly.length > 2 && (
-        <Block className="mt-14" title="Emoji over time" note="Emoji per 100 messages, month by month.">
+        <Block className="mt-10" title="Emoji over time" note="Emoji per 100 messages, month by month.">
           <EmojiTrend months={a.rhythm.monthly} monthly={E.monthly} names={names} />
         </Block>
       )}

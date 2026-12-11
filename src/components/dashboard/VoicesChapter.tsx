@@ -50,11 +50,11 @@ export function VoicesChapter() {
         ))}
       </div>
 
-      <Block className="mt-16" title="Side by side" note="Rates are shares of each person’s own text messages.">
+      <Block className="mt-12" title="Side by side" note="Rates are shares of each person’s own text messages.">
         <MirrorRows caption="Writing habits compared" rows={metrics} scale="row" labelWidth="9.5rem" />
       </Block>
 
-      <div className="mt-16 grid gap-12 md:grid-cols-2">
+      <div className="mt-12 grid gap-12 md:grid-cols-2">
         {([0, 1] as const).map((w) => (
           <Block key={w} title={`${names[w]}’s words`} note="Most used, leaving out filler words. Click one to find it.">
             <WordBars words={V[w].topWords.slice(0, 12)} who={w} onPick={search} />
@@ -63,7 +63,7 @@ export function VoicesChapter() {
       </div>
 
       {a.voices.topPhrases.length > 0 && (
-        <Block className="mt-16" title="Phrases you keep coming back to" note="Two- and three-word phrases used at least three times.">
+        <Block className="mt-12" title="Phrases you keep coming back to" note="Two- and three-word phrases used at least three times.">
           <ul className="flex flex-wrap gap-2">
             {a.voices.topPhrases.slice(0, 16).map(([p, n]) => (
               <li key={p}>
@@ -80,7 +80,7 @@ export function VoicesChapter() {
         </Block>
       )}
 
-      <div className="mt-16 grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-12 grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
         <Small title="How you laugh" lists={[V[0].laughForms, V[1].laughForms]} onPick={search} />
         <Small title="How you say hello" lists={[V[0].greetings, V[1].greetings]} onPick={search} />
         <Small title="How you sign off" lists={[V[0].signoffs, V[1].signoffs]} onPick={search} />

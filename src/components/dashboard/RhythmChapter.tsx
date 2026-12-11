@@ -64,11 +64,11 @@ export function RhythmChapter() {
         <ActivityChart months={r.monthly} names={names} shifts={shifts} onMonth={openMonth} />
       </Block>
 
-      <Block className="mt-16" title="Every day, at a glance" note="Darker days had more messages. Click a day to read it.">
+      <Block className="mt-12" title="Every day, at a glance" note="Darker days had more messages. Click a day to read it.">
         <CalendarHeatmap daily={r.daily} names={names} onDay={openDay} />
       </Block>
 
-      <div className="mt-16 grid gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      <div className="mt-12 grid gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         <Block title="Around the clock" note={<>Messages by hour: <Name who={0}>{names[0]}</Name> left, <Name who={1}>{names[1]}</Name> right.</>}>
           <MirrorRows
             caption="Messages per hour of day for each person"
@@ -111,11 +111,11 @@ export function RhythmChapter() {
         </div>
       </div>
 
-      <Block className="mt-16" title="Weekday by hour" note="Both people combined. Darker cells are busier.">
+      <Block className="mt-12" title="Weekday by hour" note="Both people combined. Darker cells are busier.">
         <DayHourHeatmap grid={r.grid} />
       </Block>
 
-      <div className="mt-16 grid grid-cols-1 gap-px overflow-hidden rounded-[var(--radius-panel)] bg-rule sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-[var(--radius-panel)] bg-rule sm:grid-cols-2 lg:grid-cols-4">
         {silence && (
           <Fact label="Longest silence" value={fmtDuration(silence.to - silence.from)} note={`${fmtDate(silence.from)} to ${fmtDate(silence.to)}`} />
         )}
@@ -137,7 +137,7 @@ export function RhythmChapter() {
       </div>
 
       {r.yearly.length > 1 && (
-        <Block className="mt-14" title="Year by year">
+        <Block className="mt-10" title="Year by year">
           <MirrorRows
             caption="Messages per year for each person"
             labelWidth="4rem"

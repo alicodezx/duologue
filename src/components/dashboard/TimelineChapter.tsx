@@ -7,6 +7,7 @@ import { periodStats } from '@/features/explore/period';
 import { positionOf } from '@/features/explore/search';
 import { fmtDate, fmtDateLong, fmtDec, fmtInt, fmtMonthKey } from '@/utils/format';
 import { DAY, monthKey } from '@/utils/time';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useDash } from './DashboardContext';
 import { gapLabel } from './RepliesChapter';
 import { Emoji } from '@/components/shared/Emoji';
@@ -38,6 +39,11 @@ export function TimelineChapter() {
   const { a } = useDash();
   const [open, setOpen] = useState<number | null>(null);
   const events = a.timeline;
+  // Wide screens show the chosen moment in a panel beside the list (the busiest day until one is
+  // picked), so the right half of the page isn't empty. Narrow screens open it inline.
+  const wide = useMediaQuery('(min-width: 1024px)');
+  const fallback = Math.max(0, events.findIndex((e) => e.type === 'peakDay'));
+  const shown = wide ? (open ?? fallback) : open;
   const years = useMemo(() => events.map((e) => new Date(e.start).getUTCFullYear()), [events]);
 
   return (
@@ -47,12 +53,13 @@ export function TimelineChapter() {
       title="The story so far"
       lede="Moments picked out by the numbers: peaks, marathons, silences and turning points. Open one to see that stretch in detail."
     >
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-10">
       <ol className="relative">
         <span aria-hidden className="absolute top-2 bottom-2 left-[6rem] w-px bg-rule md:left-[8.25rem]" />
         {events.map((e, k) => {
           const d = describe(e);
           const newYear = k === 0 || years[k] !== years[k - 1];
-          const isOpen = open === k;
+          const isOpen = shown === k;
           return (
             <li key={`${e.type}-${e.start}`} className="relative">
               {newYear && (
@@ -63,7 +70,7 @@ export function TimelineChapter() {
               <button
                 type="button"
                 aria-expanded={isOpen}
-                onClick={() => setOpen(isOpen ? null : k)}
+                onClick={() => setOpen(isOpen && !wide ? null : k)}
                 className="group grid min-h-[56px] w-full grid-cols-[4.5rem_1.5rem_1fr] items-start gap-x-3 py-3 text-left md:grid-cols-[6.75rem_1.5rem_1fr]"
               >
                 <span className="num pt-0.5 text-right text-xs text-ink-2">{fmtDate(e.start).replace(/ \d{4}$/, '')}</span>
@@ -81,11 +88,20 @@ export function TimelineChapter() {
                   </span>
                 </span>
               </button>
-              {isOpen && <EventDetail e={e} />}
+              {isOpen && !wide && <EventDetail e={e} />}
             </li>
           );
         })}
       </ol>
+      {wide && shown !== null && events[shown] && (
+        <aside className="panel sticky top-36 p-6" aria-live="polite">
+          <p className="num text-sm text-ink-2">{describe(events[shown]).when}</p>
+          <h3 className="mt-1 text-[1.4rem]">{describe(events[shown]).title}</h3>
+          <p className="num mt-1 mb-5 text-sm text-ink-2">{describe(events[shown]).detail}</p>
+          <EventDetail key={shown} e={events[shown]} inPanel />
+        </aside>
+      )}
+      </div>
       <Method summary="How moments are chosen">
         <p>Peaks are the busiest day and months. Marathons are the conversations with the most messages, where a conversation ends after {gapLabel(a.options.sessionGapMs)} of silence.</p>
         <p>Silences are gaps of seven days or more. A month counts as picking up when it has at least 1.6× the average of the three months before, or as quieter at 0.4× or less, and only when those months averaged 30+ messages.</p>
@@ -95,7 +111,7 @@ export function TimelineChapter() {
   );
 }
 
-function EventDetail({ e }: { e: TimelineEvent }) {
+function EventDetail({ e, inPanel = false }: { e: TimelineEvent; inPanel?: boolean }) {
   const { a, messages, explore } = useDash();
   const single = e.type === 'first' || e.type === 'last';
   const range = e.type === 'silence' ? null : ([e.start, e.end] as const);
@@ -104,7 +120,7 @@ function EventDetail({ e }: { e: TimelineEvent }) {
   const m = e.index !== undefined ? messages[positionOf(messages, e.index)] : undefined;
 
   return (
-    <div className="fade-in mb-4 ml-[6rem] border-l-2 border-ink py-2 pl-5 md:ml-[9.25rem]">
+    <div className={inPanel ? 'fade-in' : 'fade-in mb-4 ml-[6rem] border-l-2 border-ink py-2 pl-5 md:ml-[9.25rem]'}>
       {single && m && <MessageQuote m={m} names={a.names} clamp={240} align="start" />}
       {e.type === 'silence' && m && (
         <div>

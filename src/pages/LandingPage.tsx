@@ -34,7 +34,7 @@ export function LandingPage() {
       </header>
 
       <main id="main">
-        <section className="wrap grid items-center gap-14 pt-10 pb-24 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:pt-20 lg:pb-32">
+        <section className="wrap grid items-center gap-12 pt-8 pb-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:pt-14 lg:pb-20">
           <div>
             <h1 aria-label="Every chat between two people has a shape." className="max-w-[15ch] text-[clamp(2.5rem,5.6vw,4.4rem)] leading-[1] tracking-[-0.03em]">
               <span aria-hidden>
@@ -65,7 +65,7 @@ export function LandingPage() {
         </section>
 
         <section aria-labelledby="questions">
-          <div className="wrap py-16 lg:py-24">
+          <div className="wrap pt-6 pb-14 lg:pt-8 lg:pb-20">
             <div>
               <h2 id="questions" className="max-w-[18ch] text-[clamp(2rem,4vw,3rem)]">
                 Questions your chat can answer
@@ -86,7 +86,7 @@ export function LandingPage() {
         </section>
 
         <section id="how" aria-labelledby="how-title" className="scroll-mt-6 bg-paper-2">
-          <div className="wrap grid gap-14 py-20 lg:grid-cols-2 lg:py-28">
+          <div className="wrap grid gap-12 py-14 lg:grid-cols-2 lg:py-20">
             <div>
               <h2 id="how-title" className="text-[clamp(2rem,4vw,3rem)] leading-[1.05]">How it works</h2>
               <ol className="mt-10 space-y-8">
@@ -106,14 +106,14 @@ export function LandingPage() {
               </ol>
               <button type="button" onClick={start} className="btn btn-primary mt-10">Open a chat export</button>
             </div>
-            <div className="panel p-6 sm:p-8">
+            <div className="panel p-6 sm:p-8 lg:self-start">
               <ExportGuide />
             </div>
           </div>
         </section>
 
         <section id="privacy" aria-labelledby="privacy-title" className="scroll-mt-6">
-          <div className="wrap py-20 lg:py-28">
+          <div className="wrap pt-14 pb-4 lg:pt-20 lg:pb-6">
             <div className="grid gap-10 rounded-[var(--radius-panel)] bg-ink p-8 text-paper md:p-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
               <h2 id="privacy-title" className="text-[clamp(2rem,4vw,3rem)] leading-[1.05]">Private by construction, not by promise.</h2>
               <ul className="grid gap-6 sm:grid-cols-2">

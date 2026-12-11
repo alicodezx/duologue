@@ -82,9 +82,9 @@ function Pager({ current }: { current: ChapterId }) {
   const card =
     'group panel flex min-h-[8.5rem] flex-col justify-between gap-4 p-6 transition-colors duration-300 hover:bg-ink hover:text-paper focus-visible:bg-ink focus-visible:text-paper';
   return (
-    <nav aria-label="More chapters" className="grid gap-3 pb-8 sm:grid-cols-2">
+    <nav aria-label="More chapters" className="grid gap-3 pb-2 sm:grid-cols-2">
       {prev ? (
-        <a href={`#/${prev.id}`} className={card}>
+        <a href={`#/${prev.id}`} className={`${card} ${next ? '' : 'sm:col-span-2'}`}>
           <span className="flex items-center gap-2 text-sm font-medium opacity-70">
             <ArrowLeft aria-hidden className="size-4 transition-transform duration-300 group-hover:-translate-x-1" />
             Previous
@@ -94,11 +94,9 @@ function Pager({ current }: { current: ChapterId }) {
             <span className="mt-1 block text-sm opacity-70">{prev.blurb}</span>
           </span>
         </a>
-      ) : (
-        <span aria-hidden className="hidden sm:block" />
-      )}
+      ) : null}
       {next && (
-        <a href={`#/${next.id}`} className={`${card} sm:items-end sm:text-right`}>
+        <a href={`#/${next.id}`} className={`${card} sm:items-end sm:text-right ${prev ? '' : 'sm:col-span-2'}`}>
           <span className="flex items-center gap-2 text-sm font-medium opacity-70">
             Next
             <ArrowRight aria-hidden className="size-4 transition-transform duration-300 group-hover:translate-x-1" />

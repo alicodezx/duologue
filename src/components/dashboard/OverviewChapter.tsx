@@ -80,8 +80,8 @@ export function OverviewChapter() {
         ))}
       </dl>
 
-      <div className="mt-16 grid gap-12 lg:grid-cols-2">
-        <div className="space-y-10">
+      <div className="mt-12 grid gap-10 lg:grid-cols-2">
+        <div className="space-y-8">
           {first && (
             <div>
               <h3 className="mb-3 text-[1.15rem]">Where it starts</h3>
@@ -92,19 +92,6 @@ export function OverviewChapter() {
             <div>
               <h3 className="mb-3 text-[1.15rem]">The latest</h3>
               <MessageQuote m={last} names={a.names} clamp={200} />
-            </div>
-          )}
-        </div>
-        <div className="space-y-10">
-          {longest && (
-            <div>
-              <h3 className="mb-3 text-[1.15rem]">
-                The longest message, at <span className="num">{fmtInt(Math.max(p0.longestChars, p1.longestChars))}</span> characters
-              </h3>
-              <MessageQuote m={longest} names={a.names} clamp={320} align="start" />
-              <button type="button" className="link mt-3 min-h-[44px] text-sm" onClick={() => explore({ sort: 'longest', label: 'Longest messages' })}>
-                Browse the longest messages
-              </button>
             </div>
           )}
           <div>
@@ -122,6 +109,19 @@ export function OverviewChapter() {
               ))}
             </ul>
           </div>
+        </div>
+        <div className="space-y-8">
+          {longest && (
+            <div>
+              <h3 className="mb-3 text-[1.15rem]">
+                The longest message, at <span className="num">{fmtInt(Math.max(p0.longestChars, p1.longestChars))}</span> characters
+              </h3>
+              <MessageQuote m={longest} names={a.names} clamp={320} align="start" />
+              <button type="button" className="link mt-3 min-h-[44px] text-sm" onClick={() => explore({ sort: 'longest', label: 'Longest messages' })}>
+                Browse the longest messages
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </Chapter>

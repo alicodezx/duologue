@@ -111,11 +111,11 @@ export function RepliesChapter() {
       </table>
       </div>
 
-      <Block className="mt-16" title="How replies are spread" note="Each person's replies as a share of all their replies, so different volumes compare fairly.">
+      <Block className="mt-12" title="How replies are spread" note="Each person's replies as a share of all their replies, so different volumes compare fairly.">
         <ReplyHistogram bins={R.bins} histograms={[R.people[0].histogram, R.people[1].histogram]} names={names} maxMs={a.options.sessionGapMs} />
       </Block>
 
-      <div className="mt-16 grid gap-14 lg:grid-cols-2">
+      <div className="mt-12 grid gap-14 lg:grid-cols-2">
         <Block title="When one stops, how soon does the other answer?" note="Every handover, including those after a long silence.">
           <ul className="space-y-4">
             {R.within.map((w, i) => {

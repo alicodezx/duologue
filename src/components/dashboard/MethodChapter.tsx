@@ -51,7 +51,7 @@ export function MethodChapter() {
         </div>
       </div>
 
-      <div id="privacy" className="mt-16 grid gap-8 rounded-[var(--radius-panel)] bg-ink p-7 text-paper md:grid-cols-[1.2fr_1fr] md:p-10">
+      <div id="privacy" className="mt-12 grid gap-8 rounded-[var(--radius-panel)] bg-ink p-7 text-paper md:grid-cols-[1.2fr_1fr] md:p-10">
         <div>
           <h3 className="text-[1.75rem] leading-tight">Your chat stays on this device.</h3>
           <p className="mt-3 max-w-[34rem] text-paper/75">

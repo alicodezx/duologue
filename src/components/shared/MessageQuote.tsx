@@ -58,7 +58,10 @@ export function MessageQuote({ m, names, clamp = 280, needle, align = 'duet', me
   const [open, setOpen] = useState(false);
   const placeholder = m.kind !== 'text' ? PLACEHOLDER[m.kind] : undefined;
   const long = !placeholder && m.text.length > clamp;
-  const shown = long && !open ? m.text.slice(0, clamp).trimEnd() + '…' : m.text;
+  // The short preview folds runs of blank lines, so a message padded with empty lines doesn't fill the
+  // screen with nothing. "Show all" shows the message exactly as it was written.
+  const preview = m.text.replace(/[ \t]+\n/g, '\n').replace(/\n{2,}/g, '\n');
+  const shown = long && !open ? preview.slice(0, clamp).trimEnd() + '…' : m.text;
   const right = align === 'duet' && who === 1;
 
   return (
