@@ -55,8 +55,9 @@ export function MethodChapter() {
         <div>
           <h3 className="text-[1.75rem] leading-tight">Your chat stays on this device.</h3>
           <p className="mt-3 max-w-[34rem] text-paper/75">
-            The file was read and analysed inside this browser tab. Nothing was uploaded, logged or sent to any server or service. Closing the
-            tab forgets it, unless you choose to keep it here.
+            The file was read and analysed inside this browser tab. Nothing from it was uploaded, logged or sent to any server or service. Closing the
+            tab forgets it, unless you choose to keep it here. The site itself only counts anonymous page visits (Vercel Web Analytics, no cookies), never
+            anything about your chat.
           </p>
         </div>
         <div className="space-y-5">

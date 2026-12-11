@@ -125,7 +125,7 @@ export function LandingPage() {
               <ul className="grid gap-6 sm:grid-cols-2">
                 {[
                   ['Read in your browser', 'Your file is processed inside this tab. There is no server to send it to.'],
-                  ['Nothing leaves', 'No uploads, no analytics, no AI services, no third-party requests. Even the fonts are bundled.'],
+                  ['Your chat never leaves', 'No uploads, no AI services, no third-party requests. The only thing counted is an anonymous page visit, with no cookies.'],
                   ['Nothing kept', 'Close the tab and it’s gone. Saving on this device is opt-in, and one click deletes it.'],
                   ['Counts, not judgement', 'Every number describes habits like timing and word use. Nothing guesses at feelings.'],
                 ].map(([t, d]) => (
