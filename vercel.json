@@ -46,6 +46,17 @@
   ],
   "redirects": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "duologue-gilt.vercel.app"
+        }
+      ],
+      "destination": "https://duologue-app.vercel.app/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [
         {
