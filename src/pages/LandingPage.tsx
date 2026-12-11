@@ -4,7 +4,7 @@ import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { DuetPreview } from '@/components/landing/DuetPreview';
 import { ExportGuide } from '@/components/upload/ExportGuide';
-import { Sparkles } from 'lucide-react';
+import { MessagesSquare } from 'lucide-react';
 import { useApp } from '@/state/AppState';
 import { RiseText } from '@/components/shared/RiseText';
 import { EmojiText } from '@/components/shared/Emoji';
@@ -56,7 +56,7 @@ export function LandingPage() {
                 </button>
               ) : (
                 <button type="button" onClick={actions.openSample} className="btn btn-quiet group min-h-[52px] px-5 text-base">
-                  <Sparkles aria-hidden className="size-4 transition-transform duration-300 group-hover:rotate-12" /> Try a sample chat
+                  <MessagesSquare aria-hidden className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:-rotate-6" /> Try a sample chat
                 </button>
               )}
             </div>
