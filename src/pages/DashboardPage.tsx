@@ -7,6 +7,7 @@ import { CHAPTERS, useChapter, type ChapterId } from '@/components/dashboard/cha
 import { DashboardHeader } from '@/components/dashboard/DashboardHeader';
 import { DashboardProvider, useDash } from '@/components/dashboard/DashboardContext';
 import { StoryPlayer } from '@/components/story/StoryPlayer';
+import { SAMPLE_FILE } from '@/features/sample/sampleMeta';
 import { EmojiChapter } from '@/components/dashboard/EmojiChapter';
 import { ExploreChapter } from '@/components/dashboard/ExploreChapter';
 import { MethodChapter } from '@/components/dashboard/MethodChapter';
@@ -57,6 +58,7 @@ export function DashboardPage() {
     <DashboardProvider a={a} messages={state.messages}>
       <DashboardHeader />
       <ChapterRail />
+      {state.fileName === SAMPLE_FILE && <SampleBanner />}
       <div className="wrap">
         <main ref={main} id="main" key={chapter} className={`min-w-0 transition-opacity ${state.recomputing ? 'opacity-60' : ''}`}>
           <Page />
@@ -66,6 +68,23 @@ export function DashboardPage() {
       <SiteFooter />
       <StoryMount />
     </DashboardProvider>
+  );
+}
+
+/** Says plainly that the numbers on screen are from the made-up sample, with a way to use a real chat. */
+function SampleBanner() {
+  const { actions } = useApp();
+  return (
+    <div className="wrap pt-4">
+      <div className="anim-rise flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-panel)] bg-two-soft px-5 py-3 text-sm">
+        <p>
+          <span className="font-semibold">You're looking at a sample.</span> Maya and Sam are made up, and so is every message.
+        </p>
+        <button type="button" className="btn btn-primary min-h-[40px] px-4 text-sm" onClick={() => actions.go('upload')}>
+          Open your own chat
+        </button>
+      </div>
+    </div>
   );
 }
 

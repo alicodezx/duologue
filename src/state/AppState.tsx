@@ -91,6 +91,8 @@ function reducer(s: State, a: Action): State {
 
 interface Actions {
   openFile: (file: File) => void;
+  /** Loads the made-up sample chat (Maya and Sam) so people can look around before using their own. */
+  openSample: () => void;
   reopenSaved: () => void;
   chooseDateOrder: (order: DateOrder) => void;
   choosePair: (names: Pair<string>) => void;
@@ -177,6 +179,12 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         file.text().then(
           (content) => begin(content, file.name),
           () => dispatch({ type: 'fail', error: { code: 'read', detail: 'The browser could not read that file. Try choosing it again.' } }),
+        );
+      },
+      openSample() {
+        // Loaded on demand, so the generator isn't in the first download.
+        import('@/features/sample/sampleChat').then(({ buildSampleChat, SAMPLE_FILE, SAMPLE_NAMES }) =>
+          begin(buildSampleChat(), SAMPLE_FILE, 'DMY', SAMPLE_NAMES),
         );
       },
       reopenSaved() {

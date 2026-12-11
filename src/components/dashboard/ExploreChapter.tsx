@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, useDeferredValue } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { Search, X } from 'lucide-react';
 import { Chapter } from '@/components/shared/Chapter';
+import { DatePicker } from '@/components/shared/DatePicker';
 import { MessageQuote } from '@/components/shared/MessageQuote';
 import { short } from '@/components/shared/Person';
 import type { Who } from '@/features/analytics/types';
@@ -105,21 +106,15 @@ export function ExploreChapter() {
         </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-end gap-x-6 gap-y-4">
+      <div className="relative z-20 mt-4 flex flex-wrap items-end gap-x-6 gap-y-4">
         <div className="seg" role="group" aria-label="Message type">
           {KINDS.map(([k, l]) => (
             <button type="button" key={k} aria-pressed={kind === k} onClick={() => setKind(k)}>{l}</button>
           ))}
         </div>
         <div className="flex items-end gap-2">
-          <label className="text-xs text-ink-2">
-            From
-            <input type="date" className="field mt-1 block" value={from} min={first ? isoDay(first) : undefined} max={last ? isoDay(last) : undefined} onChange={(e) => setFrom(e.target.value)} />
-          </label>
-          <label className="text-xs text-ink-2">
-            To
-            <input type="date" className="field mt-1 block" value={to} min={first ? isoDay(first) : undefined} max={last ? isoDay(last) : undefined} onChange={(e) => setTo(e.target.value)} />
-          </label>
+          <DatePicker label="From" value={from} onChange={setFrom} rangeWith={to} min={first ? isoDay(first) : undefined} max={to || (last ? isoDay(last) : undefined)} />
+          <DatePicker label="To" value={to} onChange={setTo} rangeWith={from} min={from || (first ? isoDay(first) : undefined)} max={last ? isoDay(last) : undefined} align="right" />
         </div>
         <div className="seg" role="group" aria-label="Sort">
           {SORTS.map(([k, l]) => (

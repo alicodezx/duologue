@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Loader2, Play } from 'lucide-react';
+import { Select } from '@/components/shared/Select';
 import { useDash } from './DashboardContext';
 import { Wordmark } from '@/components/layout/Wordmark';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
@@ -8,6 +9,11 @@ import { useApp } from '@/state/AppState';
 import { HOUR } from '@/utils/time';
 
 export const GAP_OPTIONS = [1, 3, 6, 12].map((h) => h * HOUR);
+const GAP_HINTS: Record<number, string> = {
+  1: 'More, shorter conversations',
+  6: 'The default',
+  12: 'Fewer, longer conversations',
+};
 
 export function DashboardHeader() {
   const { state, actions } = useApp();
@@ -34,20 +40,23 @@ export function DashboardHeader() {
           <span className="truncate font-semibold">{a.names[1]}</span>
         </p>
         <div className="ml-auto flex items-center gap-1 sm:gap-3">
-          <label className="flex items-center gap-2 text-sm text-ink-2" title="How long a silence must last before the next message counts as a new conversation">
-            <span className="sr-only sm:not-sr-only">Conversation gap</span>
-            <select
-              className="field min-h-[38px] rounded-full py-0 pr-7 pl-3 text-sm font-medium sm:pl-4"
+          <div className="flex items-center gap-2 text-sm text-ink-2">
+            <span className="hidden sm:inline" aria-hidden>
+              Conversation gap
+            </span>
+            <Select
+              label="Conversation gap"
+              title="How long a silence must last before the next message counts as a new conversation"
               value={state.sessionGapMs}
-              onChange={(e) => actions.setSessionGap(Number(e.target.value))}
-            >
-              {GAP_OPTIONS.map((ms) => (
-                <option key={ms} value={ms}>
-                  {ms / HOUR} h
-                </option>
-              ))}
-            </select>
-          </label>
+              display={`${state.sessionGapMs / HOUR} h`}
+              onChange={(ms) => actions.setSessionGap(ms)}
+              options={GAP_OPTIONS.map((ms) => ({
+                value: ms,
+                label: `${ms / HOUR} ${ms === HOUR ? 'hour' : 'hours'}`,
+                hint: GAP_HINTS[ms / HOUR],
+              }))}
+            />
+          </div>
           {state.recomputing && <Loader2 className="size-4 animate-spin text-ink-2" aria-label="Recalculating" />}
           <button
             type="button"

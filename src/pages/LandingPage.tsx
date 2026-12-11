@@ -4,6 +4,7 @@ import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { DuetPreview } from '@/components/landing/DuetPreview';
 import { ExportGuide } from '@/components/upload/ExportGuide';
+import { Sparkles } from 'lucide-react';
 import { useApp } from '@/state/AppState';
 import { RiseText } from '@/components/shared/RiseText';
 import { EmojiText } from '@/components/shared/Emoji';
@@ -54,10 +55,15 @@ export function LandingPage() {
                   Continue with {state.saved.fileName}
                 </button>
               ) : (
-                <a href="#how" className="link min-h-[44px] content-center text-sm text-ink-2">How do I export a chat?</a>
+                <button type="button" onClick={actions.openSample} className="btn btn-quiet group min-h-[52px] px-5 text-base">
+                  <Sparkles aria-hidden className="size-4 transition-transform duration-300 group-hover:rotate-12" /> Try a sample chat
+                </button>
               )}
             </div>
-            <p className="mt-6 text-sm text-ink-2">Runs entirely in your browser. Your messages are never uploaded.</p>
+            <p className="mt-6 text-sm text-ink-2">
+              Runs entirely in your browser. Your messages are never uploaded. The sample is a made-up chat between Maya and Sam.{' '}
+              <a href="#how" className="link">How do I export a chat?</a>
+            </p>
           </div>
           <div className="anim-rise panel p-5 sm:p-7" style={{ '--d': '300ms' } as CSSProperties}>
             <DuetPreview />

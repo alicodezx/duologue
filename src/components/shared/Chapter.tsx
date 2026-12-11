@@ -51,7 +51,8 @@ export function Method({ children, summary = 'How this is measured' }: { childre
         <span aria-hidden className="inline-block transition-transform group-open:rotate-90">›</span>
         {summary}
       </summary>
-      <div className="prose-measure space-y-2 pb-4 pl-4">{children}</div>
+      {/* Side-by-side columns on wide screens so the notes fill the box instead of leaving its right half empty. */}
+      <div className="space-y-2 pb-4 pl-4 lg:columns-2 lg:gap-12 lg:space-y-0 [&>*]:break-inside-avoid lg:[&>*]:mb-2">{children}</div>
     </details>
   );
 }

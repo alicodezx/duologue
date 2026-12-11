@@ -312,7 +312,7 @@
     opacity: 0;
   }
   [data-reveal][data-in] {
-    animation: rise 900ms var(--ease-out-expo) both;
+    animation: rise 900ms var(--ease-out-expo) backwards; /* not "both": a finished animation must not keep each block in its own layer, or popovers open underneath later blocks */
     animation-delay: var(--d, 0ms);
   }
   /* Inner animations wait for their block to be revealed, then play in sequence with it. */
@@ -332,6 +332,43 @@
   .typing > span:nth-child(3) {
     animation-delay: 0.3s;
   }
+}
+
+/* Custom dropdown: the menu grows from its top corner on a spring, options follow in turn. */
+.select-menu {
+  border: 1.5px solid var(--color-rule);
+  box-shadow: 0 14px 36px -14px rgb(22 22 29 / 0.28);
+  transform-origin: top right;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px) scale(0.94);
+  transition:
+    opacity 150ms var(--ease-out),
+    transform 200ms var(--ease-out),
+    visibility 0s linear 200ms;
+}
+.select-menu[data-open] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 180ms var(--ease-out),
+    transform 460ms var(--spring),
+    visibility 0s;
+}
+.select-menu[data-open] .select-option {
+  animation: option-in 380ms var(--ease-out-expo) both;
+  animation-delay: calc(40ms + var(--i, 0) * 35ms);
+}
+.select-option {
+  transition: background-color 120ms var(--ease-out);
+}
+/* Calendar: each month slides in when you page to it. */
+.select-menu[data-open] .cal-grid {
+  animation: option-in 320ms var(--ease-out-expo) both;
+}
+@keyframes option-in {
+  from { opacity: 0; transform: translateY(-5px); }
 }
 
 /* Bundled emoji images sit on the text line like a glyph. */
