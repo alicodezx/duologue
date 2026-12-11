@@ -1,3 +1,4 @@
+import { emojiSrc } from '@/features/emoji/fluent';
 import { fmtInt } from '@/utils/format';
 import type { Recap } from './story';
 
@@ -66,7 +67,19 @@ export async function loadCardFonts(): Promise<void> {
   ]).catch(() => undefined);
 }
 
-export function drawRecap(canvas: HTMLCanvasElement, r: Recap, showNames: boolean) {
+/** Loads the bundled image for the card's emoji, if there is one, so it can be drawn on the canvas. */
+export async function loadCardEmoji(e: string | undefined): Promise<HTMLImageElement | null> {
+  const src = e ? emojiSrc(e) : null;
+  if (!src) return null;
+  const img = new Image();
+  img.src = src;
+  return img.decode().then(
+    () => img,
+    () => null,
+  );
+}
+
+export function drawRecap(canvas: HTMLCanvasElement, r: Recap, showNames: boolean, emojiImg: HTMLImageElement | null = null) {
   canvas.width = CARD_W;
   canvas.height = CARD_H;
   const ctx = canvas.getContext('2d') as Ctx | null;
@@ -138,8 +151,12 @@ export function drawRecap(canvas: HTMLCanvasElement, r: Recap, showNames: boolea
     ctx.fill();
     font(ctx, 500, 26);
     text(ctx, label, x + 36, y + 56, C.ink2);
-    fit(ctx, value, 800, 64, tw - 72, true);
-    text(ctx, value, x + 36, y + 138, C.ink);
+    if (r.emoji && value === r.emoji[0] && emojiImg) {
+      ctx.drawImage(emojiImg, x + 32, y + 78, 72, 72);
+    } else {
+      fit(ctx, value, 800, 64, tw - 72, true);
+      text(ctx, value, x + 36, y + 138, C.ink);
+    }
     fit(ctx, sub, 500, 24, tw - 72);
     text(ctx, sub, x + 36, y + 180, C.ink2);
   });

@@ -334,6 +334,15 @@
   }
 }
 
+/* Bundled emoji images sit on the text line like a glyph. */
+img.emoji {
+  display: inline-block;
+  width: 1.15em;
+  height: 1.15em;
+  margin: 0 0.04em;
+  vertical-align: -0.2em;
+}
+
 /* Story mode: the dialog arrives, its colour eases between screens, the progress bar fills. */
 .story {
   animation: story-in 460ms var(--ease-out-expo) both;

@@ -5,6 +5,7 @@ import { SplitBar } from '@/components/shared/SplitBar';
 import type { Who } from '@/features/analytics/types';
 import { fmtDec, fmtInt, fmtPct } from '@/utils/format';
 import { useDash } from './DashboardContext';
+import { Emoji } from '@/components/shared/Emoji';
 
 export function EmojiChapter() {
   const { a, explore } = useDash();
@@ -41,7 +42,7 @@ export function EmojiChapter() {
       <div className="grid items-end gap-10 md:grid-cols-[auto_1fr]">
         {top && (
           <button type="button" onClick={() => pick(top[0])} className="group text-left" aria-label={`${top[0]}, used ${top[1]} times. Find messages.`}>
-            <span className="block text-[clamp(5.5rem,14vw,9.5rem)] leading-none transition-transform group-hover:-rotate-6">{top[0]}</span>
+            <span className="block text-[clamp(5.5rem,14vw,9.5rem)] leading-none transition-transform group-hover:-rotate-6"><Emoji e={top[0]} /></span>
             <span className="num mt-3 block text-sm text-ink-2">
               The favourite, used <strong className="text-ink">{fmtInt(top[1])}</strong> times
             </span>
@@ -52,7 +53,7 @@ export function EmojiChapter() {
             <li key={e}>
               <button type="button" onClick={() => pick(e)} className="flex min-h-[44px] items-baseline gap-1.5 hover:opacity-80" aria-label={`${e}, ${n} times`}>
                 <span className="num text-xs text-ink-3">{i + 2}</span>
-                <span className="text-[2rem] leading-none">{e}</span>
+                <span className="text-[2rem] leading-none"><Emoji e={e} /></span>
                 <span className="num text-sm text-ink-2">{fmtInt(n)}</span>
               </button>
             </li>
@@ -90,7 +91,7 @@ export function EmojiChapter() {
                   {list.map(([e, n]) => (
                     <li key={e}>
                       <button type="button" onClick={() => pick(e)} className="grid min-h-[36px] w-full grid-cols-[2.25rem_1fr_3.5rem] items-center gap-3 text-left" aria-label={`${e}, ${n} times`}>
-                        <span className="text-2xl leading-none">{e}</span>
+                        <span className="text-2xl leading-none"><Emoji e={e} /></span>
                         <span className="h-2 rounded-full bg-paper-2">
                           <span className={`bar-grow block h-full rounded-full ${w ? 'bg-two' : 'bg-one'}`} style={{ width: `${(n / max) * 100}%` }} />
                         </span>
@@ -112,7 +113,7 @@ export function EmojiChapter() {
           <ul className="grid gap-x-8 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
             {E.combos.slice(0, 9).map(([[x, y], n]) => (
               <li key={x + y} className="flex items-center justify-between border-b hairline py-2">
-                <span className="text-2xl tracking-widest">{x}{y}</span>
+                <span className="text-2xl"><Emoji e={x} /><Emoji e={y} /></span>
                 <span className="num text-sm text-ink-2">{fmtInt(n)} times</span>
               </li>
             ))}
@@ -128,6 +129,7 @@ export function EmojiChapter() {
 
       <Method>
         <p>Each emoji is counted as one character cluster, so skin tones, flags and combined emoji (like families) each count once. ❤ and ❤️ are treated as the same.</p>
+        <p>Emoji artwork is Fluent Emoji 3D by Microsoft (MIT licence), served from this site. Flags and emoji newer than the set show in your device's own style.</p>
       </Method>
     </Chapter>
   );
@@ -139,7 +141,7 @@ function Callout({ label, item, onPick }: { label: string; item: [string, number
       <p className="text-sm text-ink-2">{label}</p>
       {item ? (
         <button type="button" onClick={() => onPick(item[0])} className="mt-2 block text-left">
-          <span className="block text-5xl leading-none">{item[0]}</span>
+          <span className="block text-5xl leading-none"><Emoji e={item[0]} /></span>
           <span className="num mt-2 block text-sm">{fmtInt(item[1])} times</span>
         </button>
       ) : (

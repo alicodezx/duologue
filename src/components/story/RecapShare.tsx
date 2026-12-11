@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Copy, Download, Share2 } from 'lucide-react';
 import type { Analysis } from '@/features/analytics/types';
 import { buildRecap } from '@/features/story/story';
-import { cardBlob, drawRecap, loadCardFonts } from '@/features/story/recapCard';
+import { cardBlob, drawRecap, loadCardEmoji, loadCardFonts } from '@/features/story/recapCard';
 
 type Status = 'idle' | 'copied' | 'saved' | 'failed';
 
@@ -19,9 +19,9 @@ export function RecapShare({ a }: { a: Analysis }) {
 
   useEffect(() => {
     let live = true;
-    loadCardFonts().then(() => {
+    Promise.all([loadCardEmoji(recap.emoji?.[0]), loadCardFonts()]).then(([emojiImg]) => {
       if (!live || !canvas.current) return;
-      drawRecap(canvas.current, recap, showNames);
+      drawRecap(canvas.current, recap, showNames, emojiImg);
       setReady(true);
     });
     return () => {

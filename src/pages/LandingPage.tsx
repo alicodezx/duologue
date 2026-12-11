@@ -6,6 +6,7 @@ import { DuetPreview } from '@/components/landing/DuetPreview';
 import { ExportGuide } from '@/components/upload/ExportGuide';
 import { useApp } from '@/state/AppState';
 import { RiseText } from '@/components/shared/RiseText';
+import { EmojiText } from '@/components/shared/Emoji';
 
 const QUESTIONS: { q: string; a: string; mini: 'split' | 'speed' | 'clock' | 'emoji' | 'starts' | 'spark' }[] = [
   { q: 'Who writes more, and who writes longer?', a: 'Messages, words and characters, side by side, plus the single longest thing either of you sent.', mini: 'split' },
@@ -170,7 +171,7 @@ function Mini({ kind }: { kind: (typeof QUESTIONS)[number]['mini'] }) {
         </div>
       );
     case 'emoji':
-      return <div className={`${box} text-2xl tracking-wider`} aria-hidden>😂❤️🙏</div>;
+      return <div className={`${box} text-2xl`} aria-hidden><EmojiText text="😂❤️🙏" /></div>;
     case 'starts':
       return (
         <div className={`${box} space-y-1.5`} aria-hidden>

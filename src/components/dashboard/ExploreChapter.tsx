@@ -10,6 +10,7 @@ import { fmtDate, fmtInt } from '@/utils/format';
 import { DAY } from '@/utils/time';
 import { prefersReducedMotion } from '@/hooks/useInView';
 import { useDash } from './DashboardContext';
+import { Emoji, EmojiText } from '@/components/shared/Emoji';
 
 const KINDS: [KindFilter, string][] = [
   ['all', 'All'], ['links', 'Links'], ['media', 'Media'], ['deleted', 'Deleted'], ['edited', 'Edited'],
@@ -129,13 +130,13 @@ export function ExploreChapter() {
 
       <div className="mt-6 flex flex-wrap items-center gap-3 pb-1" aria-live="polite">
         <p className="num text-sm">
-          {label && <span className="font-semibold">{label}: </span>}
+          {label && <span className="font-semibold"><EmojiText text={label} />: </span>}
           <span className="font-semibold">{fmtInt(results.length)}</span> {results.length === 1 ? 'message' : 'messages'}
           {!filtered && ' in total'}
         </p>
         {emoji && (
           <span className="inline-flex items-center gap-1 rounded-full bg-paper-2 py-1 pr-1 pl-3 text-sm">
-            containing {emoji}
+            containing <Emoji e={emoji} />
             <button type="button" aria-label="Remove emoji filter" className="grid size-7 place-items-center rounded-full hover:bg-rule" onClick={() => setEmoji('')}>
               <X className="size-3.5" aria-hidden />
             </button>

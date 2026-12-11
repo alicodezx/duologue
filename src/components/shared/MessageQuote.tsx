@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import type { Pair, Who } from '@/features/analytics/types';
 import type { Message } from '@/features/parser/whatsappParser';
 import { fmtDateTime } from '@/utils/format';
+import { EmojiText } from '@/components/shared/Emoji';
 
 const PLACEHOLDER: Partial<Record<Message['kind'], string>> = {
   media: 'Media not included in export',
@@ -20,23 +21,23 @@ export function whoOf(m: Message, names: Pair<string>): Who {
 /** Splits text around case-insensitive matches of `needle` and wraps them in <mark>. */
 export function highlight(text: string, needle?: string): ReactNode {
   const n = needle?.trim();
-  if (!n) return text;
+  if (!n) return <EmojiText text={text} />;
   const lower = text.toLowerCase();
   const q = n.toLowerCase();
   const out: ReactNode[] = [];
   let from = 0;
   let at = lower.indexOf(q);
   while (at !== -1 && out.length < 200) {
-    if (at > from) out.push(text.slice(from, at));
+    if (at > from) out.push(<EmojiText key={`t${from}`} text={text.slice(from, at)} />);
     out.push(
       <mark key={at} className="rounded-[4px] bg-ink px-0.5 text-paper">
-        {text.slice(at, at + q.length)}
+        <EmojiText text={text.slice(at, at + q.length)} />
       </mark>,
     );
     from = at + q.length;
     at = lower.indexOf(q, from);
   }
-  out.push(text.slice(from));
+  out.push(<EmojiText key="end" text={text.slice(from)} />);
   return out;
 }
 

@@ -8,6 +8,7 @@ import { buildStory, type Slide, type Tone } from '@/features/story/story';
 import { prefersReducedMotion } from '@/hooks/useInView';
 import { fmtInt } from '@/utils/format';
 import { RecapShare } from './RecapShare';
+import { Emoji } from '@/components/shared/Emoji';
 
 /** How long each screen stays before moving on by itself. */
 const SLIDE_MS = 6500;
@@ -187,6 +188,10 @@ function Screen({ slide }: { slide: Slide }) {
           {slide.count !== undefined ? (
             <span className="anim-rise inline-block" style={d(140)} aria-hidden>
               <Counter value={slide.count} format={fmtInt} duration={1400} />
+            </span>
+          ) : slide.id === 'emoji' ? (
+            <span className="anim-pop inline-block text-[0.8em]" style={{ '--pd': '140ms' } as CSSProperties} aria-hidden>
+              <Emoji e={slide.big ?? ''} />
             </span>
           ) : (
             <span aria-hidden>

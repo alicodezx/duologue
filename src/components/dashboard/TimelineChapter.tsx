@@ -9,6 +9,7 @@ import { fmtDate, fmtDateLong, fmtDec, fmtInt, fmtMonthKey } from '@/utils/forma
 import { DAY, monthKey } from '@/utils/time';
 import { useDash } from './DashboardContext';
 import { gapLabel } from './RepliesChapter';
+import { Emoji } from '@/components/shared/Emoji';
 
 function describe(e: TimelineEvent): { title: string; when: string; detail: string } {
   switch (e.type) {
@@ -130,7 +131,7 @@ function EventDetail({ e }: { e: TimelineEvent }) {
           {stats.topEmoji.length > 0 && (
             <div className="col-span-2">
               <dt className="text-xs text-ink-2">Top emoji then</dt>
-              <dd className="mt-1 text-2xl">{stats.topEmoji.map(([x]) => x).join(' ')}</dd>
+              <dd className="mt-1 flex gap-2 text-2xl">{stats.topEmoji.map(([x]) => <Emoji key={x} e={x} />)}</dd>
             </div>
           )}
           {stats.topWords.length > 0 && (
