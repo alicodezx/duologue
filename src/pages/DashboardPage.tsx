@@ -8,6 +8,7 @@ import { DashboardHeader } from '@/components/dashboard/DashboardHeader';
 import { DashboardProvider, useDash } from '@/components/dashboard/DashboardContext';
 import { StoryPlayer } from '@/components/story/StoryPlayer';
 import { SAMPLE_FILE } from '@/features/sample/sampleMeta';
+import { SavePrompt } from '@/components/dashboard/SavePrompt';
 import { EmojiChapter } from '@/components/dashboard/EmojiChapter';
 import { ExploreChapter } from '@/components/dashboard/ExploreChapter';
 import { MethodChapter } from '@/components/dashboard/MethodChapter';
@@ -58,7 +59,7 @@ export function DashboardPage() {
     <DashboardProvider a={a} messages={state.messages}>
       <DashboardHeader />
       <ChapterRail />
-      {state.fileName === SAMPLE_FILE && <SampleBanner />}
+      {state.fileName === SAMPLE_FILE ? <SampleBanner /> : <SavePrompt />}
       <div className="wrap">
         <main ref={main} id="main" key={chapter} className={`min-w-0 transition-opacity ${state.recomputing ? 'opacity-60' : ''}`}>
           <Page />

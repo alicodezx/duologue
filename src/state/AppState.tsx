@@ -2,8 +2,9 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useReducer,
 import type { Analysis, Pair } from '@/features/analytics/types';
 import type { DateOrder } from '@/features/parser/dateDetection';
 import type { Message } from '@/features/parser/whatsappParser';
-import { clearChat, loadChat, saveChat, type SavedChat } from '@/features/persistence/storage';
-import { HOUR } from '@/utils/time';
+import { chatId, deleteAllChats, deleteChat, getChatText, listChats, putChat, type SavedChatMeta } from '@/features/persistence/storage';
+import { SAMPLE_FILE } from '@/features/sample/sampleMeta';
+import { DAY, HOUR } from '@/utils/time';
 import type { ChatMeta, FromWorker, Stage, ToWorker } from '@/workers/protocol';
 
 export type Phase = 'landing' | 'upload' | 'processing' | 'choose-pair' | 'choose-date' | 'dashboard';
@@ -24,8 +25,10 @@ export interface State {
   firstDate: [number, number, number] | null;
   recomputing: boolean;
   sessionGapMs: number;
-  persisted: boolean;
-  saved: SavedChat | null;
+  /** Chats saved on this device (opt-in), most recently opened first. */
+  savedChats: SavedChatMeta[];
+  /** Id of the open chat (a hash of its text); null for the sample, which is never saved. */
+  currentId: string | null;
 }
 
 type Action =
@@ -34,8 +37,8 @@ type Action =
   | { type: 'regap'; ms: number }
   | { type: 'worker'; msg: FromWorker }
   | { type: 'fail'; error: AppError }
-  | { type: 'persisted'; value: boolean }
-  | { type: 'saved'; saved: SavedChat | null }
+  | { type: 'savedChats'; list: SavedChatMeta[] }
+  | { type: 'current'; id: string | null }
   | { type: 'reset' };
 
 const initial: State = {
@@ -49,8 +52,8 @@ const initial: State = {
   firstDate: null,
   recomputing: false,
   sessionGapMs: 6 * HOUR,
-  persisted: false,
-  saved: null,
+  savedChats: [],
+  currentId: null,
 };
 
 function reducer(s: State, a: Action): State {
@@ -63,12 +66,12 @@ function reducer(s: State, a: Action): State {
       return { ...s, sessionGapMs: a.ms, recomputing: true };
     case 'fail':
       return { ...s, phase: 'upload', error: a.error, recomputing: false };
-    case 'persisted':
-      return { ...s, persisted: a.value };
-    case 'saved':
-      return { ...s, saved: a.saved };
+    case 'savedChats':
+      return { ...s, savedChats: a.list };
+    case 'current':
+      return { ...s, currentId: a.id };
     case 'reset':
-      return { ...initial, sessionGapMs: s.sessionGapMs };
+      return { ...initial, sessionGapMs: s.sessionGapMs, savedChats: s.savedChats };
     case 'worker': {
       const m = a.msg;
       if (m.type === 'stage') return s.recomputing ? s : { ...s, stages: s.stages.includes(m.stage) ? s.stages : [...s.stages, m.stage] };
@@ -93,11 +96,18 @@ interface Actions {
   openFile: (file: File) => void;
   /** Loads the made-up sample chat (Maya and Sam) so people can look around before using their own. */
   openSample: () => void;
-  reopenSaved: () => void;
+  /** Opens a chat saved on this device. */
+  openSaved: (id: string) => Promise<void>;
+  /** Saves the open chat on this device. Resolves false if the browser refused (storage full or blocked). */
+  saveCurrent: () => Promise<boolean>;
+  /** Removes the open chat's saved copy. */
+  unsaveCurrent: () => Promise<void>;
+  deleteSaved: (id: string) => Promise<void>;
+  deleteAllSaved: () => Promise<void>;
   chooseDateOrder: (order: DateOrder) => void;
   choosePair: (names: Pair<string>) => void;
   setSessionGap: (ms: number) => void;
-  setPersisted: (keep: boolean) => Promise<void>;
+  /** Closes the open chat. Saved copies stay; they are deleted from the saved-chats list. */
   clearAll: () => Promise<void>;
   go: (phase: Phase) => void;
 }
@@ -113,6 +123,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   // Raw text is kept only in memory (and in IndexedDB if the person opts in).
   const text = useRef<string>('');
   const dateOrder = useRef<DateOrder | undefined>(undefined);
+  const loadToken = useRef(0);
   const stateRef = useRef(state);
   stateRef.current = state;
 
@@ -127,28 +138,22 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     worker.current.postMessage(msg);
   }, []);
 
-  useEffect(() => {
-    loadChat().then((saved) => {
-      if (saved) {
-        dispatch({ type: 'saved', saved });
-        dispatch({ type: 'persisted', value: true });
-      }
-    });
-    return () => worker.current?.terminate();
-  }, []);
+  const refreshSaved = useCallback(() => listChats().then((list) => dispatch({ type: 'savedChats', list })), []);
 
-  // Keep the saved copy in step with the chosen pair and settings.
   useEffect(() => {
-    if (!state.persisted || !state.analysis || !text.current) return;
-    saveChat({
-      text: text.current,
-      fileName: state.fileName ?? 'chat.txt',
-      names: state.analysis.names,
-      dateOrder: dateOrder.current,
-      sessionGapMs: state.sessionGapMs,
-      savedAt: Date.now(),
-    }).catch(() => undefined);
-  }, [state.persisted, state.analysis, state.fileName, state.sessionGapMs]);
+    refreshSaved();
+    return () => worker.current?.terminate();
+  }, [refreshSaved]);
+
+  // Keep a saved chat's summary in step with the chosen pair, settings and figures.
+  useEffect(() => {
+    const { currentId, analysis, savedChats } = state;
+    const saved = savedChats.find((c) => c.id === currentId);
+    if (!saved || !analysis) return;
+    const next = { ...saved, ...summary(analysis), sessionGapMs: state.sessionGapMs, dateOrder: dateOrder.current, openedAt: Date.now() };
+    putChat(next).then(refreshSaved, () => undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.analysis, state.currentId]);
 
   const begin = useCallback(
     (content: string, fileName: string, order?: DateOrder, pair?: Pair<string> | null, gapMs = stateRef.current.sessionGapMs) => {
@@ -159,6 +164,15 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       worker.current?.terminate();
       worker.current = null;
       dispatch({ type: 'start', fileName });
+      // The id identifies this export among saved chats. The sample is never saved, so it has none.
+      const token = ++loadToken.current;
+      dispatch({ type: 'current', id: null });
+      if (fileName !== SAMPLE_FILE) {
+        chatId(content).then(
+          (id) => token === loadToken.current && dispatch({ type: 'current', id }),
+          () => undefined,
+        );
+      }
       send({ type: 'regap', sessionGapMs: gapMs });
       send({ type: 'load', text: content, dateOrder: order });
       if (pair) send({ type: 'choose', names: pair });
@@ -192,11 +206,45 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
           begin(buildSampleChat(), SAMPLE_FILE, 'DMY', SAMPLE_NAMES),
         );
       },
-      reopenSaved() {
-        const s = stateRef.current.saved;
-        if (!s) return;
-        dispatch({ type: 'regap', ms: s.sessionGapMs });
-        begin(s.text, s.fileName, s.dateOrder, s.names, s.sessionGapMs);
+      async openSaved(id) {
+        const meta = stateRef.current.savedChats.find((c) => c.id === id);
+        const content = meta && (await getChatText(id));
+        if (!meta || !content) {
+          dispatch({ type: 'fail', error: { code: 'saved', detail: 'That saved chat could not be read from this browser’s storage. It may have been cleared.' } });
+          await deleteChat(id);
+          refreshSaved();
+          return;
+        }
+        dispatch({ type: 'regap', ms: meta.sessionGapMs });
+        begin(content, meta.fileName, meta.dateOrder, meta.names, meta.sessionGapMs);
+      },
+      async saveCurrent() {
+        const { currentId, analysis, fileName, sessionGapMs } = stateRef.current;
+        if (!currentId || !analysis || !text.current) return false;
+        const now = Date.now();
+        try {
+          await putChat(
+            { id: currentId, fileName: fileName ?? 'chat.txt', names: analysis.names, dateOrder: dateOrder.current, sessionGapMs, savedAt: now, openedAt: now, ...summary(analysis) },
+            text.current,
+          );
+          await refreshSaved();
+          return true;
+        } catch {
+          return false;
+        }
+      },
+      async unsaveCurrent() {
+        const id = stateRef.current.currentId;
+        if (id) await deleteChat(id);
+        await refreshSaved();
+      },
+      async deleteSaved(id) {
+        await deleteChat(id);
+        await refreshSaved();
+      },
+      async deleteAllSaved() {
+        await deleteAllChats();
+        await refreshSaved();
       },
       chooseDateOrder(order) {
         begin(text.current, stateRef.current.fileName ?? 'chat.txt', order);
@@ -209,18 +257,11 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         dispatch({ type: 'regap', ms });
         send({ type: 'regap', sessionGapMs: ms });
       },
-      async setPersisted(keep) {
-        dispatch({ type: 'persisted', value: keep });
-        if (!keep) {
-          await clearChat();
-          dispatch({ type: 'saved', saved: null });
-        }
-      },
       async clearAll() {
         worker.current?.terminate();
         worker.current = null;
         text.current = '';
-        await clearChat();
+        loadToken.current++;
         dispatch({ type: 'reset' });
         window.scrollTo({ top: 0 });
       },
@@ -229,7 +270,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         window.scrollTo({ top: 0 });
       },
     }),
-    [begin, send],
+    [begin, send, refreshSaved],
   );
 
   return <Ctx.Provider value={{ state, actions }}>{children}</Ctx.Provider>;
@@ -239,4 +280,16 @@ export function useApp() {
   const v = useContext(Ctx);
   if (!v) throw new Error('useApp outside provider');
   return v;
+}
+
+/** Figures shown in the saved-chats list, so it can be drawn without reading any messages. */
+function summary(a: Analysis): Pick<SavedChatMeta, 'messages' | 'from' | 'to'> {
+  const days = a.rhythm.daily;
+  return { messages: a.overview.totalMessages, from: (days[0]?.day ?? 0) * DAY, to: (days[days.length - 1]?.day ?? 0) * DAY };
+}
+
+/** Whether the open chat is saved on this device. */
+export function useIsSaved(): boolean {
+  const { state } = useApp();
+  return state.currentId !== null && state.savedChats.some((c) => c.id === state.currentId);
 }

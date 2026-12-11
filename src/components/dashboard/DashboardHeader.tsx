@@ -5,7 +5,7 @@ import { useDash } from './DashboardContext';
 import { Wordmark } from '@/components/layout/Wordmark';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { Swatch } from '@/components/shared/Person';
-import { useApp } from '@/state/AppState';
+import { useApp, useIsSaved } from '@/state/AppState';
 import { HOUR } from '@/utils/time';
 
 export const GAP_OPTIONS = [1, 3, 6, 12].map((h) => h * HOUR);
@@ -20,6 +20,7 @@ export function DashboardHeader() {
   const a = state.analysis!;
   const { setStoryOpen } = useDash();
   const [confirming, setConfirming] = useState(false);
+  const saved = useIsSaved();
   const confirmRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -67,17 +68,17 @@ export function DashboardHeader() {
           </button>
           <ThemeToggle />
           {confirming ? (
-            <div className="flex items-center gap-1" role="group" aria-label="Confirm clearing">
-              <button ref={confirmRef} type="button" className="btn min-h-[40px] bg-danger px-4 text-sm text-white" onClick={() => actions.clearAll()}>
-                Clear chat
+            <div className="flex items-center gap-1" role="group" aria-label="Confirm closing">
+              <button ref={confirmRef} type="button" className="btn btn-primary min-h-[40px] px-4 text-sm" onClick={() => actions.clearAll()} title={saved ? 'Its saved copy stays on this device' : 'It isn’t saved, so you’ll need the file to open it again'}>
+                Close chat
               </button>
               <button type="button" className="btn min-h-[40px] px-3 text-sm text-ink-2" onClick={() => setConfirming(false)}>
-                Keep
+                Cancel
               </button>
             </div>
           ) : (
             <button type="button" className="btn btn-quiet min-h-[40px] px-3 text-sm sm:px-4" onClick={() => setConfirming(true)}>
-              Clear
+              Close
             </button>
           )}
         </div>

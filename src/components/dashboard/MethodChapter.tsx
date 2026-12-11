@@ -1,5 +1,5 @@
 import { Chapter } from '@/components/shared/Chapter';
-import { useApp } from '@/state/AppState';
+import { useApp, useIsSaved } from '@/state/AppState';
 import { fmtInt } from '@/utils/format';
 import { useDash } from './DashboardContext';
 import { gapLabel } from './RepliesChapter';
@@ -12,6 +12,7 @@ const CONFIDENCE = {
 } as const;
 
 export function MethodChapter() {
+  const saved = useIsSaved();
   const { a } = useDash();
   const { state, actions } = useApp();
   const meta = state.meta;
@@ -56,7 +57,7 @@ export function MethodChapter() {
           <h3 className="text-[1.75rem] leading-tight">Your chat stays on this device.</h3>
           <p className="mt-3 max-w-[34rem] text-paper/75">
             The file was read and analysed inside this browser tab. Nothing from it was uploaded, logged or sent to any server or service. Closing the
-            tab forgets it, unless you choose to keep it here. The site itself only counts anonymous page visits (Vercel Web Analytics, no cookies), never
+            tab forgets it, unless you choose to keep it on this device. The site itself only counts anonymous page visits (Vercel Web Analytics, no cookies), never
             anything about your chat.
           </p>
         </div>
@@ -65,16 +66,17 @@ export function MethodChapter() {
             <input
               type="checkbox"
               className="mt-1 size-5 accent-[var(--color-two)]"
-              checked={state.persisted}
-              onChange={(e) => actions.setPersisted(e.target.checked)}
+              checked={saved}
+              disabled={!state.currentId}
+              onChange={(e) => (e.target.checked ? actions.saveCurrent() : actions.unsaveCurrent())}
             />
             <span>
               <span className="block font-semibold">Keep on this device</span>
-              <span className="block text-sm text-paper/70">Saves the chat in this browser’s storage so you can come back to it. Untick to delete it.</span>
+              <span className="block text-sm text-paper/70">Saves the chat in this browser’s storage so you can reopen it from the home page. Untick to delete the saved copy.</span>
             </span>
           </label>
           <button type="button" onClick={() => actions.clearAll()} className="btn w-full border border-paper/30 text-paper hover:border-paper hover:bg-paper hover:text-ink">
-            Clear this chat now
+            Close this chat
           </button>
         </div>
       </div>

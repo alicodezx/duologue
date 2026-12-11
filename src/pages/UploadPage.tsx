@@ -8,12 +8,13 @@ import { ExportGuide } from '@/components/upload/ExportGuide';
 import { PairPicker } from '@/components/upload/PairPicker';
 import { ProcessingSteps } from '@/components/upload/ProcessingSteps';
 import { useApp } from '@/state/AppState';
-import { fmtDate } from '@/utils/format';
+import { SavedChats } from '@/components/upload/SavedChats';
 
 const ERROR_TITLE: Record<string, string> = {
   'not-whatsapp': 'This doesn’t look like a WhatsApp export',
   empty: 'This file is empty',
   'no-messages': 'Not enough to compare',
+  saved: 'That saved chat is gone',
   type: 'That isn’t a text file',
   size: 'That file is too large',
   read: 'The file couldn’t be read',
@@ -33,7 +34,7 @@ export function UploadPage() {
         <ThemeToggle />
       </header>
 
-      <main id="main" className="wrap grid flex-1 gap-14 pt-8 pb-20 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:pt-16">
+      <main id="main" className="wrap grid flex-1 grid-cols-[minmax(0,1fr)] gap-14 pt-8 pb-20 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:pt-16">
         <section aria-label="Your chat">
           {phase === 'processing' && <ProcessingSteps done={state.stages} fileName={state.fileName} />}
           {phase === 'choose-pair' && state.meta && <PairPicker participants={state.meta.participants} onChoose={actions.choosePair} />}
@@ -66,22 +67,7 @@ export function UploadPage() {
                 Read on this device only. Nothing is uploaded.
               </p>
 
-              {state.saved && (
-                <div className="mt-10 flex flex-wrap items-center justify-between gap-4">
-                  <p className="text-sm">
-                    <span className="font-semibold">{state.saved.fileName}</span>
-                    <span className="text-ink-2"> is saved on this device, from {fmtDate(state.saved.savedAt)}.</span>
-                  </p>
-                  <div className="flex gap-2">
-                    <button type="button" className="btn btn-quiet text-sm" onClick={actions.reopenSaved}>
-                      Open it
-                    </button>
-                    <button type="button" className="btn text-sm text-ink-2 hover:text-ink" onClick={() => actions.setPersisted(false)}>
-                      Delete
-                    </button>
-                  </div>
-                </div>
-              )}
+              <SavedChats className="mt-10" />
             </>
           )}
         </section>

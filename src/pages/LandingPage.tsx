@@ -6,6 +6,7 @@ import { DuetPreview } from '@/components/landing/DuetPreview';
 import { ExportGuide } from '@/components/upload/ExportGuide';
 import { MessagesSquare } from 'lucide-react';
 import { useApp } from '@/state/AppState';
+import { SavedChats } from '@/components/upload/SavedChats';
 import { RiseText } from '@/components/shared/RiseText';
 import { EmojiText } from '@/components/shared/Emoji';
 
@@ -19,7 +20,7 @@ const QUESTIONS: { q: string; a: string; mini: 'split' | 'speed' | 'clock' | 'em
 ];
 
 export function LandingPage() {
-  const { state, actions } = useApp();
+  const { actions } = useApp();
   const start = () => actions.go('upload');
 
   return (
@@ -35,7 +36,7 @@ export function LandingPage() {
       </header>
 
       <main id="main">
-        <section className="wrap grid items-center gap-12 pt-8 pb-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:pt-14 lg:pb-20">
+        <section className="wrap grid grid-cols-[minmax(0,1fr)] items-center gap-12 pt-8 pb-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:pt-14 lg:pb-20">
           <div>
             <h1 aria-label="Every chat between two people has a shape." className="max-w-[15ch] text-[clamp(2.5rem,5.6vw,4.4rem)] leading-[1] tracking-[-0.03em]">
               <span aria-hidden>
@@ -50,20 +51,15 @@ export function LandingPage() {
               <button type="button" onClick={start} className="btn btn-primary min-h-[52px] px-6 text-base">
                 Open a chat export
               </button>
-              {state.saved ? (
-                <button type="button" onClick={actions.reopenSaved} className="btn btn-quiet min-h-[52px] px-5 text-base">
-                  Continue with {state.saved.fileName}
-                </button>
-              ) : (
-                <button type="button" onClick={actions.openSample} className="btn btn-quiet group min-h-[52px] px-5 text-base">
-                  <MessagesSquare aria-hidden className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:-rotate-6" /> Try a sample chat
-                </button>
-              )}
+              <button type="button" onClick={actions.openSample} className="btn btn-quiet group min-h-[52px] px-5 text-base">
+                <MessagesSquare aria-hidden className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:-rotate-6" /> Try a sample chat
+              </button>
             </div>
             <p className="mt-6 text-sm text-ink-2">
               Runs entirely in your browser. Your messages are never uploaded. The sample is a made-up chat between Maya and Sam.{' '}
               <a href="#how" className="link">How do I export a chat?</a>
             </p>
+            <SavedChats className="anim-rise mt-8 max-w-xl" />
           </div>
           <div className="anim-rise panel p-5 sm:p-7" style={{ '--d': '300ms' } as CSSProperties}>
             <DuetPreview />
