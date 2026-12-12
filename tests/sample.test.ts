@@ -29,4 +29,17 @@ describe('sample chat', () => {
     for (const id of ['intro', 'total', 'split', 'busiest', 'hour', 'replies', 'starters', 'streak', 'emoji', 'silence', 'personas'])
       expect(ids).toContain(id);
   });
+
+  it('marks message milestones and yearly anniversaries on the timeline', () => {
+    const t = a.timeline;
+    const milestones = t.filter((e) => e.type === 'milestone').map((e) => e.value);
+    expect(milestones).toEqual([1000, 5000, 10000].filter((n) => n <= a.overview.totalMessages));
+    const ann = t.filter((e) => e.type === 'anniversary');
+    expect(ann.map((e) => e.value)).toEqual([1]); // 14 May 2024 to mid-July 2025
+    expect(new Date(ann[0].start).toISOString().slice(0, 10)).toBe('2025-05-14');
+    // Each milestone points at the right message: the nth message between the two people.
+    const nth = t.find((e) => e.type === 'milestone' && e.value === 1000)!;
+    const pair = r.messages.filter((m) => m.kind !== 'system' && SAMPLE_NAMES.includes(m.sender ?? ''));
+    expect(pair[999].i).toBe(nth.index);
+  });
 });

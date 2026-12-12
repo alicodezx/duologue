@@ -9,6 +9,7 @@ import { segment, summariseSessions } from './sessions';
 import { computeTimeline } from './timeline';
 import type { AnalyseOptions, Analysis, Pair } from './types';
 import { computeVoices } from './voices';
+import { computeTrends, computeWaiting } from './waiting';
 
 export type * from './types';
 
@@ -29,11 +30,13 @@ export function analyse(
   const seg = segment(feats, options.sessionGapMs);
   const sessions = summariseSessions(seg.sessions);
   const replies = computeReplies(feats, seg.turns);
+  const waiting = computeWaiting(feats);
+  const trends = computeTrends(feats, seg, rhythm.monthly);
   onStage('words');
   const voices = computeVoices(feats, seg.sessions);
   const emoji = computeEmojiStats(feats, rhythm.monthly);
   onStage('story');
   const awards = computeAwards({ feats, people, sessions, replies, voices, emoji });
   const timeline = computeTimeline(feats, rhythm, sessions);
-  return { names, options, people, overview, rhythm, sessions, replies, voices, emoji, awards, timeline };
+  return { names, options, people, overview, rhythm, sessions, replies, voices, emoji, awards, timeline, waiting, trends };
 }

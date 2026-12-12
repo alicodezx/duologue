@@ -8,6 +8,7 @@ import { positionOf } from '@/features/explore/search';
 import { fmtDate, fmtDateLong, fmtDec, fmtInt, fmtMonthKey, plural } from '@/utils/format';
 import { DAY, monthKey } from '@/utils/time';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { OnThisDay } from './OnThisDay';
 import { useDash } from './DashboardContext';
 import { gapLabel } from './RepliesChapter';
 import { Emoji } from '@/components/shared/Emoji';
@@ -35,6 +36,10 @@ function describe(e: TimelineEvent): { title: string; when: string; detail: stri
       return { title: 'A quieter month', when: fmtMonthKey(monthKey(e.start)), detail: `${fmtInt(Math.round(e.value * 100))}% of the average of the three months before.` };
     case 'streak':
       return { title: 'The longest streak', when: `${fmtDate(e.start)} to ${fmtDate(e.end)}`, detail: `${plural(e.value, 'day')} in a row with messages.` };
+    case 'milestone':
+      return { title: `Message number ${fmtInt(e.value)}`, when: fmtDate(e.start), detail: `The ${fmtInt(e.value)}th message between you.` };
+    case 'anniversary':
+      return { title: `${e.value === 1 ? 'One year' : `${e.value} years`} since the first message`, when: fmtDate(e.start), detail: 'An anniversary of the very first message.' };
   }
 }
 
@@ -56,6 +61,7 @@ export function TimelineChapter() {
       title="The story so far"
       lede="Moments picked out by the numbers: peaks, marathons, silences and turning points. Open one to see that stretch in detail."
     >
+      <OnThisDay />
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-10">
       <ol className="relative">
         <span aria-hidden className="absolute top-2 bottom-2 left-[6rem] w-px bg-rule md:left-[8.25rem]" />
@@ -110,6 +116,7 @@ export function TimelineChapter() {
       <Method summary="How moments are chosen">
         <p>Peaks are the busiest day and months. Marathons are the conversations with the most messages, where a conversation ends after {gapLabel(a.options.sessionGapMs)} of silence.</p>
         <p>Silences are gaps of seven days or more. A month counts as picking up when it has at least 1.6× the average of the three months before, or as quieter at 0.4× or less, and only when those months averaged 30+ messages.</p>
+        <p>Milestones mark the 1,000th, 5,000th, 10,000th (and so on) message between the two of you, and each yearly anniversary of the first message.</p>
         <p>Nothing here reads meaning into what was said: the moments come from counts and timing alone.</p>
       </Method>
     </Chapter>
@@ -118,7 +125,7 @@ export function TimelineChapter() {
 
 function EventDetail({ e, inPanel = false }: { e: TimelineEvent; inPanel?: boolean }) {
   const { a, messages, explore } = useDash();
-  const single = e.type === 'first' || e.type === 'last';
+  const single = e.type === 'first' || e.type === 'last' || e.type === 'milestone';
   const range = e.type === 'silence' ? null : ([e.start, e.end] as const);
   const hasStats = range !== null && !single;
   const stats = useMemo(() => (hasStats ? periodStats(messages, a.names, e.start, e.end) : null), [messages, a.names, e.start, e.end, hasStats]);

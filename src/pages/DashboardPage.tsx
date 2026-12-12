@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useMemo } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useApp } from '@/state/AppState';
 import { AwardsChapter } from '@/components/dashboard/AwardsChapter';
@@ -8,7 +8,9 @@ import { DashboardHeader } from '@/components/dashboard/DashboardHeader';
 import { DashboardProvider, useDash } from '@/components/dashboard/DashboardContext';
 import { StoryPlayer } from '@/components/story/StoryPlayer';
 import { SAMPLE_FILE } from '@/features/sample/sampleMeta';
+import { inPeriod } from '@/features/analytics/periods';
 import { SavePrompt } from '@/components/dashboard/SavePrompt';
+import { PeriodBanner } from '@/components/dashboard/PeriodBanner';
 import { EmojiChapter } from '@/components/dashboard/EmojiChapter';
 import { ExploreChapter } from '@/components/dashboard/ExploreChapter';
 import { MethodChapter } from '@/components/dashboard/MethodChapter';
@@ -16,6 +18,7 @@ import { OverviewChapter } from '@/components/dashboard/OverviewChapter';
 import { RepliesChapter } from '@/components/dashboard/RepliesChapter';
 import { RhythmChapter } from '@/components/dashboard/RhythmChapter';
 import { TimelineChapter } from '@/components/dashboard/TimelineChapter';
+import { TrendsChapter } from '@/components/dashboard/TrendsChapter';
 import { VoicesChapter } from '@/components/dashboard/VoicesChapter';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 
@@ -27,6 +30,7 @@ const PAGES: Record<ChapterId, () => JSX.Element | null> = {
   emoji: EmojiChapter,
   awards: AwardsChapter,
   timeline: TimelineChapter,
+  trends: TrendsChapter,
   explore: ExploreChapter,
   method: MethodChapter,
 };
@@ -52,14 +56,18 @@ export function DashboardPage() {
     main.current?.querySelector<HTMLElement>('h2[tabindex="-1"]')?.focus({ preventScroll: true });
   }, [chapter]);
 
+  // While a period is chosen, every page (search and word trends included) sees only its messages.
+  const range = state.range;
+  const visible = useMemo(() => (range ? state.messages.filter((m) => inPeriod(m.ts, range)) : state.messages), [state.messages, range]);
   const a = state.analysis;
   if (!a) return null;
   const Page = PAGES[chapter];
   return (
-    <DashboardProvider a={a} messages={state.messages}>
+    <DashboardProvider a={a} baseline={state.baseline} range={range} messages={visible}>
       <DashboardHeader />
       <ChapterRail />
       {state.fileName === SAMPLE_FILE ? <SampleBanner /> : <SavePrompt />}
+      <PeriodBanner />
       <div className="wrap">
         <main ref={main} id="main" key={chapter} className={`min-w-0 transition-opacity ${state.recomputing ? 'opacity-60' : ''}`}>
           <Page />

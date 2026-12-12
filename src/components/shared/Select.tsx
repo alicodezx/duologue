@@ -18,13 +18,15 @@ interface Props<T> {
   display?: string;
   title?: string;
   className?: string;
+  /** Values that still call onChange when chosen again (for options that open something). */
+  reselect?: T[];
 }
 
 /**
  * Pill button that opens a small menu. Follows the listbox pattern: arrow keys, Home/End,
  * Enter/Space to choose, Escape or Tab to close, focus returns to the button.
  */
-export function Select<T extends string | number>({ value, options, onChange, label, display, title, className = '' }: Props<T>) {
+export function Select<T extends string | number>({ value, options, onChange, label, display, title, className = '', reselect = [] }: Props<T>) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const root = useRef<HTMLDivElement>(null);
@@ -48,7 +50,7 @@ export function Select<T extends string | number>({ value, options, onChange, la
   const choose = (i: number) => {
     setOpen(false);
     button.current?.focus();
-    if (options[i].value !== value) onChange(options[i].value);
+    if (options[i].value !== value || reselect.includes(options[i].value)) onChange(options[i].value);
   };
 
   const onListKey = (e: KeyboardEvent) => {
@@ -91,7 +93,7 @@ export function Select<T extends string | number>({ value, options, onChange, la
         aria-controls={`${id}-list`}
         onClick={() => setOpen((o) => !o)}
         onKeyDown={onButtonKey}
-        className="field inline-flex min-h-[40px] items-center gap-2 pr-3 pl-4 text-sm font-semibold transition-colors hover:border-ink"
+        className="field inline-flex min-h-[40px] items-center gap-1.5 pr-2.5 pl-3.5 text-sm font-semibold whitespace-nowrap transition-colors hover:border-ink sm:gap-2 sm:pr-3 sm:pl-4"
       >
         <span className="num leading-none">{display ?? options[chosen]?.label}</span>
         <ChevronDown

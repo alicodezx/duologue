@@ -77,7 +77,7 @@ export function ExploreChapter() {
   return (
     <Chapter
       id="explore"
-      index={8}
+      index={9}
       title="Read it back"
       lede="Search your own messages. Everything stays in this tab: nothing you type here is sent anywhere."
     >

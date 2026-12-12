@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { CardPage } from '@/pages/CardPage';
+import { ComparePage } from '@/pages/ComparePage';
 import { CARD_PREFIX, readCardLink } from '@/features/story/recapLink';
 import { AppStateProvider, useApp, useIsSaved } from '@/state/AppState';
 import { SAMPLE_FILE } from '@/features/sample/sampleMeta';
@@ -37,6 +38,7 @@ function Screens() {
   }, [phase, saved, state.fileName]);
 
   if (cardHash !== null) return <CardPage card={readCardLink(cardHash)} />;
+  if (state.compare) return <ComparePage ids={state.compare} />;
   if (phase === 'landing') return <LandingPage />;
   if (phase === 'dashboard') {
     return (

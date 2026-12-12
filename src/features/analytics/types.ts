@@ -220,7 +220,9 @@ export type TimelineEventType =
   | 'silence'
   | 'surge'
   | 'slump'
-  | 'streak';
+  | 'streak'
+  | 'milestone'
+  | 'anniversary';
 
 export interface TimelineEvent {
   type: TimelineEventType;
@@ -230,6 +232,34 @@ export interface TimelineEvent {
   value: number;
   /** Parser index to open in the message explorer, when it is a single message. */
   index?: number;
+}
+
+export interface PersonWaiting {
+  /** Messages sent after waiting FOLLOW_UP_MS or more with no reply in between. */
+  followUps: number;
+  /** Share of this person's turns that contain at least one follow-up. */
+  followUpShare: number;
+  /** The longest wait before following up; index is the follow-up message. */
+  longestFollowUp: ReplyEvent | null;
+  /** Longest waits for the other person to reply, longest first; index is the reply. */
+  longestWaits: ReplyEvent[];
+  /** Typical wait for the other person's next message, at any length. */
+  medianWait: number;
+}
+
+export interface Waiting {
+  followUpMs: number;
+  people: Pair<PersonWaiting>;
+}
+
+/** Monthly series aligned with rhythm.monthly. */
+export interface Trends {
+  /** Typical in-conversation reply time; null when a month has fewer than 3 replies. */
+  replyMedian: Pair<number | null>[];
+  replyCount: Pair<number>[];
+  /** Conversations each person started. */
+  starts: Pair<number>[];
+  followUps: Pair<number>[];
 }
 
 export interface Analysis {
@@ -244,4 +274,6 @@ export interface Analysis {
   emoji: EmojiStats;
   awards: Award[];
   timeline: TimelineEvent[];
+  waiting: Waiting;
+  trends: Trends;
 }

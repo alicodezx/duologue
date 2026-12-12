@@ -10,6 +10,7 @@ import { positionOf } from '@/features/explore/search';
 import type { MessageKind } from '@/features/parser/messageTypes';
 import { fmtDate, fmtDec, fmtInt, fmtPct, fmtSpan, plural } from '@/utils/format';
 import { useDash } from './DashboardContext';
+import { Delta } from './Delta';
 
 const KIND_LABEL: Partial<Record<MessageKind, string>> = {
   text: 'Text', media: 'Media (not in export)', deleted: 'Deleted', empty: 'Empty or unsupported', viewOnce: 'View once',
@@ -17,7 +18,7 @@ const KIND_LABEL: Partial<Record<MessageKind, string>> = {
 };
 
 export function OverviewChapter() {
-  const { a, messages, explore, setStoryOpen } = useDash();
+  const { a, baseline, messages, explore, setStoryOpen } = useDash();
   const o = a.overview;
   const [p0, p1] = a.people;
   const msg = (i: number | null) => (i === null ? null : messages[positionOf(messages, i)] ?? null);
@@ -26,13 +27,14 @@ export function OverviewChapter() {
   const longest = msg(o.longestIndex);
   const kinds = Object.entries(o.kinds).sort((x, y) => y[1]! - x[1]!) as [MessageKind, number][];
 
-  const stats: { label: string; total: string; split?: [string, string] }[] = [
-    { label: 'Words', total: fmtInt(o.totalWords), split: [fmtInt(p0.words), fmtInt(p1.words)] },
-    { label: 'Characters', total: fmtInt(o.totalChars), split: [fmtInt(p0.chars), fmtInt(p1.chars)] },
-    { label: 'Days with messages', total: fmtInt(o.activeDays), split: [fmtInt(p0.activeDays), fmtInt(p1.activeDays)] },
-    { label: 'Messages per active day', total: fmtDec(o.avgPerActiveDay) },
-    { label: 'Messages per calendar day', total: fmtDec(o.avgPerCalendarDay) },
-    { label: 'Words per text message', total: fmtDec(o.avgWordsPerMessage), split: [fmtDec(p0.avgWords), fmtDec(p1.avgWords)] },
+  const bo = baseline?.overview;
+  const stats: { label: string; total: string; split?: [string, string]; now: number; before?: number }[] = [
+    { label: 'Words', total: fmtInt(o.totalWords), split: [fmtInt(p0.words), fmtInt(p1.words)], now: o.totalWords, before: bo?.totalWords },
+    { label: 'Characters', total: fmtInt(o.totalChars), split: [fmtInt(p0.chars), fmtInt(p1.chars)], now: o.totalChars, before: bo?.totalChars },
+    { label: 'Days with messages', total: fmtInt(o.activeDays), split: [fmtInt(p0.activeDays), fmtInt(p1.activeDays)], now: o.activeDays, before: bo?.activeDays },
+    { label: 'Messages per active day', total: fmtDec(o.avgPerActiveDay), now: o.avgPerActiveDay, before: bo?.avgPerActiveDay },
+    { label: 'Messages per calendar day', total: fmtDec(o.avgPerCalendarDay), now: o.avgPerCalendarDay, before: bo?.avgPerCalendarDay },
+    { label: 'Words per text message', total: fmtDec(o.avgWordsPerMessage), split: [fmtDec(p0.avgWords), fmtDec(p1.avgWords)], now: o.avgWordsPerMessage, before: bo?.avgWordsPerMessage },
   ];
 
   return (
@@ -62,6 +64,7 @@ export function OverviewChapter() {
                 <Counter value={p.messages} />
               </p>
               <p className="num text-[0.95rem] font-medium">messages, {fmtPct(share)} of the chat</p>
+              <Delta now={p.messages} before={baseline?.people[w].messages} />
             </div>
           );
         })}
@@ -72,6 +75,7 @@ export function OverviewChapter() {
           <div key={s.label} className="flex flex-col gap-1 bg-raised p-6">
             <dt className="text-sm text-ink-2">{s.label}</dt>
             <dd className="num text-[1.75rem] leading-tight font-bold tracking-[-0.02em] [font-stretch:112%]">{s.total}</dd>
+            <dd><Delta now={s.now} before={s.before} className="text-ink-2" /></dd>
             {s.split && (
               <dd className="num flex gap-4 text-sm">
                 <span className="text-a">{short(p0.name)} {s.split[0]}</span>

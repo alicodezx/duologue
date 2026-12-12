@@ -18,7 +18,7 @@ export function EmojiTrend({ months, monthly, names }: { months: PeriodCount[]; 
           const p = palette();
           const series = [rate(0), rate(1)];
           return {
-            grid: { left: 40, right: 8, top: 16, bottom: 28 },
+            grid: { left: 40, right: 22, top: 16, bottom: 28 },
             tooltip: {
               ...tooltip(p),
               trigger: 'axis',

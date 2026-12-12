@@ -39,7 +39,7 @@ export const FAQ: FaqItem[] = [
   },
   {
     q: 'Does it work with iPhone and Android exports?',
-    a: 'Yes. Duologue reads WhatsApp exports from both iPhone and Android, in 12-hour and 24-hour time, with messages in any language. When the date format is ambiguous, such as 03/04, it asks you which way round your phone writes dates.',
+    a: 'Yes. Duologue reads WhatsApp exports from both iPhone and Android, in 12-hour and 24-hour time, with messages in any language. Deleted messages, media and missed calls are recognised in English, Spanish, Portuguese, German, French, Italian, Dutch, Indonesian, Turkish and Russian exports.',
   },
   {
     q: 'Can I analyse a WhatsApp group chat?',
@@ -47,7 +47,7 @@ export const FAQ: FaqItem[] = [
   },
   {
     q: 'What does the analysis show?',
-    a: 'Message and word counts per person, typical reply times, who starts and ends conversations, activity by hour, weekday and month, streaks and long silences, most used words, phrases and emoji, media by type, sixteen awards and a timeline of notable moments. Every message is searchable too.',
+    a: 'Message and word counts per person, typical reply times, who starts and ends conversations, activity by hour, weekday and month, streaks and long silences, most used words, phrases and emoji, media by type, sixteen awards, milestones and a timeline. You can follow any word over time, compare one period with the one before, and compare two saved chats.',
   },
   {
     q: 'Can it count voice notes and photos for each person?',

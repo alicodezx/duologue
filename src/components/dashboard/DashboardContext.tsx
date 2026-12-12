@@ -3,6 +3,7 @@ import type { Analysis } from '@/features/analytics/types';
 import type { ExploreQuery } from '@/features/explore/search';
 import type { Message } from '@/features/parser/whatsappParser';
 import { goChapter } from './chapters';
+import type { Period } from '@/features/analytics/periods';
 
 export interface ExploreRequest extends ExploreQuery {
   /** Human description of where the request came from, e.g. "Messages on 3 May 2025". */
@@ -13,6 +14,10 @@ export interface ExploreRequest extends ExploreQuery {
 
 interface Ctx {
   a: Analysis;
+  /** The same analysis for the period before the chosen one; null for all time or when that period is empty. */
+  baseline: Analysis | null;
+  /** The period on screen (null: all time). */
+  range: Period | null;
   messages: Message[];
   request: ExploreRequest | null;
   /** Sends the explorer a query and opens its page. */
@@ -26,7 +31,7 @@ interface Ctx {
 
 const DashCtx = createContext<Ctx | null>(null);
 
-export function DashboardProvider({ a, messages, children }: { a: Analysis; messages: Message[]; children: ReactNode }) {
+export function DashboardProvider({ a, baseline = null, range = null, messages, children }: { a: Analysis; baseline?: Analysis | null; range?: Period | null; messages: Message[]; children: ReactNode }) {
   const [request, setRequest] = useState<ExploreRequest | null>(null);
   const [requestId, setRequestId] = useState(0);
   const [storyOpen, setStoryOpen] = useState(false);
@@ -36,8 +41,8 @@ export function DashboardProvider({ a, messages, children }: { a: Analysis; mess
     goChapter('explore');
   }, []);
   const value = useMemo(
-    () => ({ a, messages, request, explore, requestId, storyOpen, setStoryOpen }),
-    [a, messages, request, explore, requestId, storyOpen],
+    () => ({ a, baseline, range, messages, request, explore, requestId, storyOpen, setStoryOpen }),
+    [a, baseline, range, messages, request, explore, requestId, storyOpen],
   );
   return <DashCtx.Provider value={value}>{children}</DashCtx.Provider>;
 }

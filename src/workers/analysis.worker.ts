@@ -1,5 +1,6 @@
 /// <reference lib="webworker" />
 import { analyse } from '@/features/analytics';
+import { comparisonPeriod, periodMessages, type Period } from '@/features/analytics/periods';
 import type { Pair } from '@/features/analytics/types';
 import { matchHeader } from '@/features/parser/formats';
 import { parseChat, type Message } from '@/features/parser/whatsappParser';
@@ -16,13 +17,22 @@ let meta: ChatMeta | null = null;
 let names: Pair<string> | null = null;
 let pairMessages: Message[] = [];
 let sessionGapMs = 6 * HOUR;
+let range: Period | null = null;
 
 const post = (msg: FromWorker) => self.postMessage(msg);
 
 function run(sendMessages: boolean) {
   if (!meta || !names) return;
-  const analysis = analyse(pairMessages, names, { sessionGapMs }, (stage) => post({ type: 'stage', stage }));
-  post({ type: 'result', analysis, meta, messages: sendMessages ? pairMessages : undefined });
+  // A period with too little in it falls back to all time rather than showing empty pages.
+  const inRange = range ? periodMessages(pairMessages, names, range) : null;
+  if (range && !inRange) range = null;
+  const analysis = analyse(inRange ?? pairMessages, names, { sessionGapMs }, (stage) => post({ type: 'stage', stage }));
+  let baseline = null;
+  if (range) {
+    const before = periodMessages(pairMessages, names, comparisonPeriod(range), 10);
+    if (before) baseline = analyse(before, names, { sessionGapMs });
+  }
+  post({ type: 'result', analysis, meta, messages: sendMessages ? pairMessages : undefined, range, baseline });
 }
 
 function choose(pair: Pair<string>) {
@@ -64,6 +74,9 @@ self.onmessage = (e: MessageEvent<ToWorker>) => {
       else choose([r.participants[0].name, r.participants[1].name]);
     } else if (msg.type === 'choose') {
       choose(msg.names);
+    } else if (msg.type === 'range') {
+      range = msg.range;
+      run(false);
     } else if (msg.type === 'regap') {
       sessionGapMs = msg.sessionGapMs;
       run(false);

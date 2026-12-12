@@ -9,6 +9,8 @@ export const SHIFT_UP = 1.6;
 export const SHIFT_DOWN = 0.4;
 /** …and that three-month mean is at least this many messages per month. */
 export const SHIFT_MIN_BASE = 30;
+/** Message counts worth marking as milestones. */
+export const MILESTONES = [1_000, 5_000, 10_000, 25_000, 50_000, 100_000, 250_000, 500_000];
 
 function monthStart(key: string): number {
   const [y, m] = key.split('-').map(Number);
@@ -59,6 +61,20 @@ export function computeTimeline(feats: Feat[], rhythm: Rhythm, sessions: Session
     .sort((a, b) => Math.abs(Math.log(b.value)) - Math.abs(Math.log(a.value)))
     .slice(0, 6)
     .forEach((e) => events.push(e));
+
+  // Milestones: the 1,000th, 5,000th, … message between the two people.
+  for (const n of MILESTONES) {
+    const f = feats[n - 1];
+    if (!f) break;
+    events.push({ type: 'milestone', start: f.m.ts, end: f.m.ts, value: n, index: f.m.i });
+  }
+  // Anniversaries of the first message that fall inside the chat.
+  const d0 = new Date(first.m.ts);
+  for (let y = 1; ; y++) {
+    const at = Date.UTC(d0.getUTCFullYear() + y, d0.getUTCMonth(), d0.getUTCDate());
+    if (at > last.m.ts) break;
+    events.push({ type: 'anniversary', start: at, end: at + DAY - 1, value: y });
+  }
 
   const streak = rhythm.longestStreak;
   if (streak && streak.length >= 3) {

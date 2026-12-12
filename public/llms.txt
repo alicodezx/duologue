@@ -10,9 +10,12 @@ Open a WhatsApp chat export (a .txt file) at https://duologue-app.vercel.app/ to
 - Most used words, phrases and emoji for each person
 - Sixteen awards decided by stated rules, and a timeline of notable moments
 - Full-text search of every message, with filters by person, type and date
+- Word trends: any word, phrase or emoji month by month; how reply times, conversation starters and follow-ups changed
+- Period comparisons (a year, recent months or a custom range against the period before) and side-by-side comparison of two saved chats
+- Milestones (the 1,000th message and so on), anniversaries, and "On this day" from earlier years
 - Story mode: a full-screen recap ending in a shareable image, or a link that carries only the card's numbers
 
-Works with iPhone and Android exports, 12- and 24-hour time, and group chats (pick two people to compare). A made-up sample chat can be explored without uploading anything.
+Works with iPhone and Android exports, 12- and 24-hour time, and group chats (pick two people to compare). Placeholders such as deleted messages and omitted media are recognised in English, Spanish, Portuguese, German, French, Italian, Dutch, Indonesian, Turkish and Russian. A made-up sample chat can be explored without uploading anything.
 
 ## Privacy
 

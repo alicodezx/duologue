@@ -13,6 +13,7 @@ export const CHAPTERS = [
   { id: 'emoji', label: 'Emoji', blurb: 'The emoji you reach for' },
   { id: 'awards', label: 'Awards', blurb: 'Titles decided by the numbers' },
   { id: 'timeline', label: 'Timeline', blurb: 'Peaks, marathons and silences' },
+  { id: 'trends', label: 'Trends', blurb: 'Any word over time, and how habits shifted' },
   { id: 'explore', label: 'Read it back', blurb: 'Search every message' },
   { id: 'method', label: 'Method & privacy', blurb: 'How every number was made' },
 ] as const;

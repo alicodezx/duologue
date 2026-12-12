@@ -1,3 +1,5 @@
+import { FILE_ATTACHED, iosOmittedType } from './locales';
+
 /**
  * What kind of attachment a media placeholder stands for, as far as the export says.
  *
@@ -20,9 +22,6 @@ export const MEDIA_TYPES: [MediaType, string][] = [
   ['viewOnce', 'View once'],
 ];
 
-const OMITTED: Record<string, MediaType> = {
-  image: 'photo', video: 'video', audio: 'voice', 'voice message': 'voice', sticker: 'sticker', gif: 'gif', document: 'document',
-};
 const IOS_TAG: Record<string, MediaType> = { PHOTO: 'photo', VIDEO: 'video', AUDIO: 'voice', STICKER: 'sticker', GIF: 'gif' };
 const ANDROID_PREFIX: Record<string, MediaType> = { IMG: 'photo', VID: 'video', PTT: 'voice', AUD: 'voice', STK: 'sticker', DOC: 'document' };
 
@@ -42,14 +41,14 @@ export function mediaType(body: string): MediaType {
   const t = body.trim();
   if (/^<View once [^>]* omitted>$/i.test(t)) return 'viewOnce';
   if (/^<Video note omitted>$/i.test(t)) return 'videoNote';
-  const omitted = t.match(/^(image|video|audio|sticker|GIF|document|voice message) omitted$/i);
-  if (omitted) return OMITTED[omitted[1].toLowerCase()];
+  const omitted = iosOmittedType(t);
+  if (omitted) return omitted as MediaType;
   const attached = t.match(/^<attached: ([^>]+)>$/i);
   if (attached) {
     const tag = attached[1].match(/^\d+-(PHOTO|VIDEO|AUDIO|STICKER|GIF)-/i)?.[1].toUpperCase();
     return tag ? IOS_TAG[tag] : byExtension(attached[1]);
   }
-  const file = t.match(/^(.+?) \(file attached\)$/i);
+  const file = FILE_ATTACHED.exec(t);
   if (file) {
     const prefix = file[1].match(/^(IMG|VID|PTT|AUD|STK|DOC)-\d{8}-WA\d+/i)?.[1].toUpperCase();
     return prefix ? ANDROID_PREFIX[prefix] : byExtension(file[1]);

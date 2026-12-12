@@ -7,12 +7,14 @@ import type { ReplyEvent, Who } from '@/features/analytics/types';
 import { fmtDec, fmtDuration, fmtInt, fmtPct } from '@/utils/format';
 import { HOUR } from '@/utils/time';
 import { useDash } from './DashboardContext';
+import { WaitingBlock } from './WaitingBlock';
+import { Delta } from './Delta';
 
 export const gapLabel = (ms: number) => `${ms / HOUR} hour${ms === HOUR ? '' : 's'}`;
 const WITHIN_LABELS = ['a minute', '5 minutes', 'an hour', '24 hours'];
 
 export function RepliesChapter() {
-  const { a, explore } = useDash();
+  const { a, baseline, explore } = useDash();
   const R = a.replies;
   const names = a.names;
   const gap = gapLabel(a.options.sessionGapMs);
@@ -69,6 +71,7 @@ export function RepliesChapter() {
           <div key={w} className={`${w ? 'bubble-two text-right' : 'bubble-one'} anim-pop flex flex-col gap-2 p-5 md:p-8`} style={{ '--pd': `${w * 160}ms` } as CSSProperties}>
             <p className="text-[0.95rem] font-semibold">{short(names[w])} typically replies in</p>
             <p className="display-num text-[clamp(2.4rem,7vw,5rem)]">{fmtDuration(R.people[w].median)}</p>
+            <Delta now={R.people[w].median} before={baseline?.replies.people[w].median} />
           </div>
         ))}
       </div>
@@ -153,6 +156,8 @@ export function RepliesChapter() {
           </p>
         </div>
       </div>
+
+      <WaitingBlock />
 
       <Method>
         <p>

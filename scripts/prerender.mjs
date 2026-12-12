@@ -39,6 +39,8 @@ const jsonLd = {
         'Most used words, phrases and emoji',
         'Awards and a timeline of notable moments',
         'Full-text search of every message',
+        'Word trends over time and period-by-period comparisons',
+        'Side-by-side comparison of two saved chats',
         'Story mode with a shareable recap image',
         'Runs locally: messages are never uploaded',
       ],

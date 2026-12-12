@@ -2,6 +2,7 @@ import { Chapter } from '@/components/shared/Chapter';
 import { useApp, useIsSaved } from '@/state/AppState';
 import { fmtInt } from '@/utils/format';
 import { useDash } from './DashboardContext';
+import { PLACEHOLDER_LANGUAGES } from '@/features/parser/locales';
 import { gapLabel } from './RepliesChapter';
 
 const ORDER_LABEL = { DMY: 'day/month/year', MDY: 'month/day/year', YMD: 'year/month/day' } as const;
@@ -21,7 +22,7 @@ export function MethodChapter() {
   const others = meta.participants.filter((p) => !a.names.includes(p.name));
 
   return (
-    <Chapter id="method" index={9} title="How this was read" lede="What the app found in your file, and the rules behind every number above.">
+    <Chapter id="method" index={10} title="How this was read" lede="What the app found in your file, and the rules behind every number above.">
       <div className="grid gap-12 lg:grid-cols-2">
         <dl className="panel divide-y divide-rule px-5 text-sm">
           <Row k="File" v={state.fileName ?? '—'} />
@@ -45,6 +46,10 @@ export function MethodChapter() {
           <p>
             Media, voice notes and stickers are not in a “without media” export. They appear as placeholders, which are counted as media but
             contribute no words.
+          </p>
+          <p>
+            Placeholders such as deleted messages, omitted media, edits and missed calls are recognised in {PLACEHOLDER_LANGUAGES.slice(0, -1).join(', ')} and{' '}
+            {PLACEHOLDER_LANGUAGES[PLACEHOLDER_LANGUAGES.length - 1]} exports. In other languages they count as ordinary text.
           </p>
           <p>
             Every statistic is calculated from the parsed messages, with no estimates or sampling. Methods are explained under each chapter.

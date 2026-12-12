@@ -1,7 +1,8 @@
 import { useId } from 'react';
 
 /** The Duologue mark: two chat bubbles, one from each side, overlapping where the conversation happens. */
-export function Wordmark({ className = '' }: { className?: string }) {
+/** `compact`: on phones, show just the two bubbles (the name stays available to screen readers). */
+export function Wordmark({ className = '', compact = false }: { className?: string; compact?: boolean }) {
   const clip = useId();
   return (
     <span className={`inline-flex items-center gap-2 ${className}`}>
@@ -16,7 +17,7 @@ export function Wordmark({ className = '' }: { className?: string }) {
         {/* The overlap is drawn, not blended, so it reads the same on light and dark pages. */}
         <path d="M0 8a8 8 0 0 1 8-8h3a8 8 0 0 1 0 16H2.5A2.5 2.5 0 0 1 0 13.5Z" fill="#16161d" fillOpacity="0.55" clipPath={`url(#${clip})`} />
       </svg>
-      <span className="font-display text-[1.25rem] leading-none font-extrabold tracking-[-0.03em] [font-stretch:125%]">duologue</span>
+      <span className={`font-display text-[1.25rem] leading-none font-extrabold tracking-[-0.03em] [font-stretch:125%] ${compact ? 'max-sm:sr-only' : ''}`}>duologue</span>
     </span>
   );
 }

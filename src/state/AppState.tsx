@@ -4,6 +4,7 @@ import type { DateOrder } from '@/features/parser/dateDetection';
 import type { Message } from '@/features/parser/whatsappParser';
 import { chatId, deleteAllChats, deleteChat, getChatText, listChats, putChat, type SavedChatMeta } from '@/features/persistence/storage';
 import { SAMPLE_FILE } from '@/features/sample/sampleMeta';
+import type { Period } from '@/features/analytics/periods';
 import { DAY, HOUR } from '@/utils/time';
 import type { ChatMeta, FromWorker, Stage, ToWorker } from '@/workers/protocol';
 
@@ -29,6 +30,12 @@ export interface State {
   savedChats: SavedChatMeta[];
   /** Id of the open chat (a hash of its text); null for the sample, which is never saved. */
   currentId: string | null;
+  /** The period the dashboard covers (null: all time). */
+  range: Period | null;
+  /** The same analysis for the period before `range`, for comparisons. */
+  baseline: Analysis | null;
+  /** Two saved chats being compared side by side, by id. */
+  compare: [string, string] | null;
 }
 
 type Action =
@@ -39,6 +46,8 @@ type Action =
   | { type: 'fail'; error: AppError }
   | { type: 'savedChats'; list: SavedChatMeta[] }
   | { type: 'current'; id: string | null }
+  | { type: 'range'; range: Period | null }
+  | { type: 'compare'; ids: [string, string] | null }
   | { type: 'reset' };
 
 const initial: State = {
@@ -54,6 +63,9 @@ const initial: State = {
   sessionGapMs: 6 * HOUR,
   savedChats: [],
   currentId: null,
+  range: null,
+  baseline: null,
+  compare: null,
 };
 
 function reducer(s: State, a: Action): State {
@@ -61,7 +73,7 @@ function reducer(s: State, a: Action): State {
     case 'go':
       return { ...s, phase: a.phase, error: a.phase === 'upload' ? null : s.error };
     case 'start':
-      return { ...s, phase: 'processing', fileName: a.fileName, stages: ['read'], error: null, analysis: null, messages: [], recomputing: false };
+      return { ...s, phase: 'processing', fileName: a.fileName, stages: ['read'], error: null, analysis: null, messages: [], recomputing: false, range: null, baseline: null, compare: null };
     case 'regap':
       return { ...s, sessionGapMs: a.ms, recomputing: true };
     case 'fail':
@@ -70,6 +82,10 @@ function reducer(s: State, a: Action): State {
       return { ...s, savedChats: a.list };
     case 'current':
       return { ...s, currentId: a.id };
+    case 'range':
+      return { ...s, range: a.range, recomputing: true };
+    case 'compare':
+      return { ...s, compare: a.ids };
     case 'reset':
       return { ...initial, sessionGapMs: s.sessionGapMs, savedChats: s.savedChats };
     case 'worker': {
@@ -87,6 +103,8 @@ function reducer(s: State, a: Action): State {
         analysis: m.analysis,
         messages: m.messages ?? s.messages,
         recomputing: false,
+        range: m.range,
+        baseline: m.baseline,
       };
     }
   }
@@ -104,9 +122,14 @@ interface Actions {
   unsaveCurrent: () => Promise<void>;
   deleteSaved: (id: string) => Promise<void>;
   deleteAllSaved: () => Promise<void>;
+  /** Shows two saved chats side by side. */
+  openCompare: (ids: [string, string]) => void;
+  closeCompare: () => void;
   chooseDateOrder: (order: DateOrder) => void;
   choosePair: (names: Pair<string>) => void;
   setSessionGap: (ms: number) => void;
+  /** Limits every page to a period, or back to all time with null. */
+  setRange: (range: Period | null) => void;
   /** Closes the open chat. Saved copies stay; they are deleted from the saved-chats list. */
   clearAll: () => Promise<void>;
   go: (phase: Phase) => void;
@@ -149,7 +172,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const { currentId, analysis, savedChats } = state;
     const saved = savedChats.find((c) => c.id === currentId);
-    if (!saved || !analysis) return;
+    if (!saved || !analysis || state.range) return;
     const next = { ...saved, ...summary(analysis), sessionGapMs: state.sessionGapMs, dateOrder: dateOrder.current, openedAt: Date.now() };
     putChat(next).then(refreshSaved, () => undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -219,12 +242,12 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         begin(content, meta.fileName, meta.dateOrder, meta.names, meta.sessionGapMs);
       },
       async saveCurrent() {
-        const { currentId, analysis, fileName, sessionGapMs } = stateRef.current;
+        const { currentId, analysis, fileName, sessionGapMs, range, messages } = stateRef.current;
         if (!currentId || !analysis || !text.current) return false;
         const now = Date.now();
         try {
           await putChat(
-            { id: currentId, fileName: fileName ?? 'chat.txt', names: analysis.names, dateOrder: dateOrder.current, sessionGapMs, savedAt: now, openedAt: now, ...summary(analysis) },
+            { id: currentId, fileName: fileName ?? 'chat.txt', names: analysis.names, dateOrder: dateOrder.current, sessionGapMs, savedAt: now, openedAt: now, ...(range ? summaryOfMessages(messages) : summary(analysis)) },
             text.current,
           );
           await refreshSaved();
@@ -242,6 +265,14 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         await deleteChat(id);
         await refreshSaved();
       },
+      openCompare(ids) {
+        dispatch({ type: 'compare', ids });
+        window.scrollTo({ top: 0 });
+      },
+      closeCompare() {
+        dispatch({ type: 'compare', ids: null });
+        window.scrollTo({ top: 0 });
+      },
       async deleteAllSaved() {
         await deleteAllChats();
         await refreshSaved();
@@ -252,6 +283,10 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       choosePair(pair) {
         dispatch({ type: 'go', phase: 'processing' });
         send({ type: 'choose', names: pair });
+      },
+      setRange(range) {
+        dispatch({ type: 'range', range });
+        send({ type: 'range', range });
       },
       setSessionGap(ms) {
         dispatch({ type: 'regap', ms });
@@ -286,6 +321,12 @@ export function useApp() {
 function summary(a: Analysis): Pick<SavedChatMeta, 'messages' | 'from' | 'to'> {
   const days = a.rhythm.daily;
   return { messages: a.overview.totalMessages, from: (days[0]?.day ?? 0) * DAY, to: (days[days.length - 1]?.day ?? 0) * DAY };
+}
+
+/** The same figures from the full message list, used while the dashboard shows only a period. */
+function summaryOfMessages(messages: Message[]): Pick<SavedChatMeta, 'messages' | 'from' | 'to'> {
+  const day = (ts: number) => Math.floor(ts / DAY) * DAY;
+  return { messages: messages.length, from: day(messages[0]?.ts ?? 0), to: day(messages[messages.length - 1]?.ts ?? 0) };
 }
 
 /** Whether the open chat is saved on this device. */

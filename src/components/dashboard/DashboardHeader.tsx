@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Loader2, Play } from 'lucide-react';
 import { Select } from '@/components/shared/Select';
 import { useDash } from './DashboardContext';
+import { PeriodControl } from './PeriodControl';
 import { Wordmark } from '@/components/layout/Wordmark';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { Swatch } from '@/components/shared/Person';
@@ -31,7 +32,7 @@ export function DashboardHeader() {
     <header className="sticky top-0 z-30 bg-paper/90 backdrop-blur-md">
       <div className="wrap flex min-h-16 items-center gap-2 sm:gap-4">
         <button type="button" onClick={() => actions.go('landing')} aria-label="Duologue home" className="shrink-0">
-          <Wordmark />
+          <Wordmark compact />
         </button>
         <p className="hidden min-w-0 items-center gap-2 truncate text-sm md:flex">
           <Swatch who={0} />
@@ -41,8 +42,9 @@ export function DashboardHeader() {
           <span className="truncate font-semibold">{a.names[1]}</span>
         </p>
         <div className="ml-auto flex items-center gap-1 sm:gap-3">
+          <PeriodControl />
           <div className="flex items-center gap-2 text-sm text-ink-2">
-            <span className="hidden sm:inline" aria-hidden>
+            <span className="hidden lg:inline" aria-hidden>
               Conversation gap
             </span>
             <Select
