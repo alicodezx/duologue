@@ -8,6 +8,7 @@ import { buildStory, type Slide, type Tone } from '@/features/story/story';
 import { prefersReducedMotion } from '@/hooks/useInView';
 import { fmtInt } from '@/utils/format';
 import { RecapShare } from './RecapShare';
+import { Aurora } from './Aurora';
 import { Emoji } from '@/components/shared/Emoji';
 
 /** How long each screen stays before moving on by itself. */
@@ -94,9 +95,10 @@ export function StoryPlayer({ onClose }: { onClose: () => void }) {
       aria-modal="true"
       aria-label="Your story"
       tabIndex={-1}
-      className={`story fixed inset-0 z-50 flex flex-col outline-none ${TONE[tone]}`}
+      className={`story fixed inset-0 z-50 isolate flex flex-col overflow-hidden outline-none ${TONE[tone]}`}
     >
-      <div className="wrap flex w-full items-center gap-3 pt-4 sm:pt-6">
+      <Aurora tone={tone} step={at} />
+      <div className="wrap relative z-[1] flex w-full items-center gap-3 pt-4 sm:pt-6">
         <ol className="flex flex-1 gap-1.5" aria-label={`Screen ${at + 1} of ${count}`}>
           {Array.from({ length: count }, (_, i) => (
             <li key={i} className="h-1 flex-1 overflow-hidden rounded-full bg-current/20">
@@ -128,14 +130,14 @@ export function StoryPlayer({ onClose }: { onClose: () => void }) {
         </button>
       </div>
 
-      <div className="relative flex min-h-0 flex-1 overflow-y-auto" onPointerUp={onTap}>
+      <div className="relative z-[1] flex min-h-0 flex-1 overflow-y-auto" onPointerUp={onTap}>
         {/* my-auto rather than items-center: centred when it fits, scrollable from the top when it doesn't. */}
         <div key={at} className="wrap my-auto w-full py-8 sm:py-10" aria-live="polite">
           {finale ? <RecapShare a={a} /> : <Screen slide={slides[at]} />}
         </div>
       </div>
 
-      <div className="wrap flex w-full items-center justify-between pb-5 sm:pb-8">
+      <div className="wrap relative z-[1] flex w-full items-center justify-between pb-5 sm:pb-8">
         <button type="button" className="btn btn-quiet min-h-[40px] border-current/25 bg-transparent px-4 text-sm text-current" onClick={prev} disabled={at === 0}>
           <ChevronLeft className="size-4" aria-hidden /> Back
         </button>
