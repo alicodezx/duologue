@@ -6,6 +6,10 @@ A free, private WhatsApp chat analyzer for conversations between two people. Ope
 
 **Everything runs in your browser.** The file is parsed and analysed in a Web Worker on your device. No message is uploaded, logged or sent to a server, an AI service or a third party.
 
+![Duologue overview of the made-up sample chat](docs/images/overview.png)
+
+![Duologue home page](docs/images/landing.png)
+
 ## Features
 
 **Reading a chat**
@@ -148,3 +152,7 @@ Chat exports are listed in `.gitignore` (`WhatsApp Chat with *.txt`) so a real c
 ## Tech
 
 React 18, TypeScript, Vite, Tailwind CSS v4, ECharts, TanStack Virtual, Lucide icons, `@vercel/analytics`, a self-hosted variable font (Archivo, using its width axis for display type), and self-hosted [Fluent Emoji 3D](https://github.com/microsoft/fluentui-emoji) artwork by Microsoft (MIT licence, see `public/emoji/LICENSE.txt`).
+
+## License
+
+[MIT](LICENSE). The Fluent Emoji artwork keeps its own MIT license, in `public/emoji/LICENSE.txt`.
